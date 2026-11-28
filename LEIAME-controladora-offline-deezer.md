@@ -1,4 +1,4 @@
-# Palco Musical: console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
+# Palco Musical: cronograma com remix, console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
 
 ## Instalação
 
@@ -10,6 +10,65 @@
 > **iPad:** use o Safari (iPadOS 16.4 ou mais novo). Tudo funciona por toque: decks, mixer, pads de performance, efeitos e pads de efeitos. Veja a seção 0.
 
 ---
+
+## Novidades do cronograma: trocar música, mesma música em vários momentos e remix
+
+### Tempo da música em tempo real
+- O player mostra **Tocou** (o que já tocou) e **Falta** (o que ainda falta), atualizados 10 vezes por segundo. Embaixo aparece o **Total** do trecho.
+- O tempo conta o trecho marcado: começa em 0:00 no início marcado e termina no ponto final.
+- O **Falta** considera o andamento do remix e fica vermelho e piscando nos últimos 10 segundos.
+- Também aparecem as contagens **⇄ passagem em 0:17** (quando entra a próxima música do remix) e **Entrada da noiva em 0:08** (quando o nome do momento troca sozinho).
+- No celular, o mini player mostra o que tocou e o que falta. Na lista, a música no ar ganha uma etiqueta com o tempo (ex.: 0:38 · -0:07).
+- No **modo palco**, os três tempos aparecem grandes: tocou, total e falta.
+
+### Trocar a música de um momento
+- Cada música dentro de um momento agora tem o botão **Trocar** (lápis). Ele abre a música para trocar o arquivo ou o link, o nome, o trecho (início e fim) ou o momento.
+- O menu **⋯** do momento também lista **Trocar a música** para cada música dele.
+- Ao **adicionar** uma música num momento que já tem música, o app pergunta: **Trocar pela nova** (a antiga sai do momento e a nova fica no lugar dela) ou **Tocar junto** (as duas ficam no momento, para remix ou em sequência).
+- Corrigido: os botões da lista vazia (Montar cronograma, Adicionar manualmente, Pegar links) abriam a mesma janela duas vezes.
+- Se a música estiver tocando quando você troca o arquivo, o arquivo novo entra na próxima vez que ela for carregada.
+
+### Mesma música em vários momentos, sem parar
+Exemplo: a mesma música para **Entrada dos padrinhos**, **Entrada da daminha** e **Entrada da noiva**.
+1. Coloque a música no primeiro momento.
+2. Nos momentos seguintes (sem música), toque em **Mesma do anterior**. Também dá para fazer no menu **⋯** do momento ou em **Editar cronograma → Mesma música**.
+3. Na hora do evento, a música **não para**. Só o nome do momento muda no painel, no modo palco e no telão:
+   - toque em **▶▶ Próximo** para passar para o momento seguinte; ou
+   - marque um tempo em **Trocar o nome do momento sozinho aos** (ex.: 1:32). Dá para ouvir a música ali mesmo e tocar em **Marcar** no ponto certo.
+- **◀◀** volta o nome para o momento anterior, também sem parar o som.
+- Quando a música acaba, o cronograma segue para o próximo momento que tem música própria.
+- O momento encadeado aparece no link dos noivos/debutante como "Continua a música do momento anterior". Se eles mandarem uma música para esse momento, ele passa a ter música própria.
+- A ficha em PDF mostra "(continua a música do momento anterior, sem parar)".
+
+### Remix: várias músicas no mesmo momento, emendadas
+Exemplo: três músicas na **Valsa** ou na **Abertura da pista**, tocando sem pausa, como um DJ.
+1. Adicione as músicas no momento (em **Adicionar**, escolha **Tocar junto**).
+2. Toque em **Emendar** no cabeçalho do momento (ou em **⋯ → Remix**).
+3. Ajuste a ordem com ↑ ↓ e, se quiser, o trecho de cada música em **Trocar / trecho**.
+4. Em cada passagem, escolha o **estilo** e o **tamanho** e toque em **Ouvir a passagem** para conferir antes do evento.
+
+**O que o remix faz sozinho**
+- **Analisa cada música**: BPM, batidas, 1º tempo do compasso, tonalidade e o silêncio do começo e do fim (a análise é a mesma do Mix PRO, fica salva e leva alguns segundos na primeira vez).
+- **Casa o BPM** da música que entra com a que está tocando (até ±8%, ajustável), **sem mudar o tom da voz**.
+- **Alinha batidas e compassos**: a música que entra começa um compasso antes, em silêncio, e é "travada" na batida da que está tocando. Nos testes, a diferença entre as batidas ficou em poucos milissegundos.
+- **Escolhe o ponto certo**: a passagem começa no início de uma frase musical (blocos de 8 ou 16 tempos), perto do fim real da música (ou do ponto final que você marcou).
+- **Escolhe a técnica pelo BPM e pelo tom** (no modo Automático):
+  - BPMs próximos e tons que combinam → **troca de graves**: a nova entra sem grave; no meio da passagem, os graves trocam de lado em uma batida.
+  - BPMs próximos e tons diferentes → **mixagem suave**, mais curta.
+  - BPMs muito diferentes → **eco + corte no compasso**: a que sai vai sumindo no filtro, termina com eco e a nova entra seca no 1º tempo.
+  - Também dá para escolher **Filtro**, **Corte seco no compasso** ou **Só volume**.
+- Depois da passagem, a nova música **volta devagar ao andamento original** (pode desligar em **Ajustes do remix**).
+
+**Durante o evento**
+- **▶▶ Próximo** no meio de uma música do remix faz a passagem **agora**, no próximo compasso.
+- **Pausar** no meio da passagem fica com a música que estava mais alta.
+- **Fade (F)** encerra o momento: a próxima música do remix fica preparada, sem tocar.
+- O painel mostra "⇄ mixando com…" e a lista mostra, entre as músicas, o resumo de cada passagem (ex.: 120 → 124 BPM · ajuste −3,2% · troca de graves · 16 tempos).
+
+**Limites**
+- **Links** (YouTube, Spotify, Drive…) e músicas com **montagem** (introdução, encerramento ou música de fundo) não podem ser analisados. Elas entram direto quando a anterior acaba, **sem pausa**, mas sem casar as batidas.
+- Músicas **sem batida marcada** (só voz e violão, por exemplo) usam a passagem **por volume** (o tempo é ajustável em **Ajustes do remix**).
+- A prévia (**Ouvir a passagem**) precisa dos dois arquivos neste aparelho.
 
 ---
 

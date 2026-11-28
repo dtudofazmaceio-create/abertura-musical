@@ -273,6 +273,52 @@ main{padding:22px max(16px,env(safe-area-inset-left)) calc(var(--player-h) + 40p
 .slot-empty{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--line);color:var(--muted);font-size:.9rem}
 .slot-empty span{flex:1}
 .moment.orphan{border-style:dashed}
+.moment.is-cont{border-style:dashed}
+.moment.is-cont .mo-n{color:var(--violet)}
+.moment.is-mix{border-color:rgba(139,108,255,.38)}
+.mo-h>.btn.sm{flex:none}
+.btn.mo-mixon{background:rgba(139,108,255,.16);border-color:rgba(139,108,255,.45);color:var(--text)}
+.slot-cont{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(139,108,255,.08);border:1px solid rgba(139,108,255,.28);font-size:.9rem}
+.slot-cont>span{flex:1;min-width:0}
+.slot-cont small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.slot-cont>.ic{color:var(--violet)}
+.slot-empty .btn+.btn{margin-left:-4px}
+.mo-tr{display:flex;align-items:center;gap:8px;margin:-2px 0 -2px 22px;padding:2px 10px;font-size:.78rem;color:var(--muted);border-left:2px solid rgba(139,108,255,.55)}
+.mo-tr .ic{color:var(--violet);flex:none}
+.s-trocar{min-height:32px;padding:0 10px}
+.sheet-list button>span{display:flex;flex-direction:column;min-width:0}
+.sheet-list button small{color:var(--muted);font-weight:400;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-seg{display:flex;flex-wrap:wrap}
+.sf-seg label{flex:1;min-width:180px;cursor:pointer}
+.sf-seg input{position:absolute;opacity:0;pointer-events:none}
+.sf-seg label span{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:.88rem;text-align:center}
+.sf-seg input:checked+span{background:var(--surface3);color:var(--text)}
+.sf-seg input:focus-visible+span{outline:2px solid var(--accent-text)}
+.cron li.c-cont input{border-style:dashed}
+.c-tgl{white-space:nowrap;min-height:34px;padding:0 9px;color:var(--muted)}
+.c-tgl.on{background:rgba(139,108,255,.16);border-color:rgba(139,108,255,.45);color:var(--text)}
+.rmx-on{margin:6px 0 12px}
+.rmx-body{display:flex;flex-direction:column;gap:8px}
+.rmx-song{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rmx-i{flex:1;min-width:0}
+.rmx-i>b{display:block;word-break:break-word}
+.rmx-i>b span{font-weight:400;color:var(--muted)}
+.rmx-i small{color:var(--muted);font-size:.82rem}
+.rmx-song .acts{display:flex;gap:2px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.rmx-tr{margin-left:22px;padding:8px 12px;border-left:2px solid rgba(139,108,255,.55);display:flex;flex-direction:column;gap:8px}
+.rmx-tr-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.9rem}
+.rmx-tr-h .ic{color:var(--violet);align-self:center}
+.rmx-tr-h small{color:var(--muted);font-size:.8rem}
+.rmx-tr-c{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rmx-tr-c select{width:auto;flex:0 1 auto;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:.88rem;max-width:100%}
+.bpm b{color:var(--text)}
+.bpm.busy,.bpm.off{color:var(--faint)}
+.bpm.low{color:var(--warn,#ff9f43)}
+.rmx-adv{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rmx-adv summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px}
+.rmx-adv .mp-ops{margin:10px 0}
+.rmx-st{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(139,108,255,.1);font-size:.88rem}
+@media(max-width:720px){.s-trocar span{display:none}.s-trocar{padding:0 8px}.mo-h>.btn.sm{padding:0 9px}.c-tgl span{display:none}.rmx-song{flex-wrap:wrap}.rmx-song .acts{width:100%}}
 
 /* ---------- Welcome ---------- */
 .welcome{max-width:780px;margin:10px auto}
@@ -329,8 +375,16 @@ main{padding:22px max(16px,env(safe-area-inset-left)) calc(var(--player-h) + 40p
 .pl-ctrls .main:active{transform:scale(.94)}
 .pl-ctrls .main .ic{width:26px;height:26px}
 .pl-extra{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
-.pl-time{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap;margin-right:6px;text-align:right}
-.pl-time small{display:block;font-size:.72rem;color:var(--accent2)}
+.pl-time{display:grid;grid-template-columns:auto auto;column-gap:14px;row-gap:1px;align-items:end;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;margin-right:6px;text-align:right}
+.pt-col{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.pt-col small{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.pt-col b{font-size:1.05rem;color:var(--text);font-weight:700;min-width:3.4ch;text-align:right}
+.pt-rem b{color:var(--accent2)}
+.pl-time.acabando .pt-rem b{color:var(--danger,#ff5d6c);animation:ptPulse 1s ease-in-out infinite}
+@keyframes ptPulse{50%{opacity:.45}}
+.pt-info{grid-column:1/-1;justify-self:end;width:max-content;max-width:300px;font-size:.7rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.chip.c-live{background:rgba(var(--accent-rgb),.16);color:var(--accent2);font-variant-numeric:tabular-nums;font-weight:700}
+.chip.c-live[hidden]{display:none}
 .vol{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .vol input{width:90px;accent-color:var(--accent-text)}
 .tgl.on{background:rgba(var(--accent-rgb),.16);color:var(--accent-text);border-color:rgba(var(--accent-rgb),.35)}
@@ -610,7 +664,16 @@ body.dj-on{overflow:hidden}
 .st-prog{max-width:1000px;width:100%;margin:0 auto}
 .st-bar{height:10px;border-radius:10px;background:var(--surface3);overflow:hidden;cursor:pointer}
 .st-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--accent))}
-.st-times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--muted);margin-top:8px;font-size:clamp(1rem,2vw,1.3rem)}
+.st-times{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-variant-numeric:tabular-nums;color:var(--muted);margin-top:10px;font-size:clamp(1rem,2vw,1.3rem)}
+.st-times>span{display:flex;flex-direction:column;line-height:1.1}
+.st-times small{font-size:.6em;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.st-times b{font-size:clamp(1.5rem,4vw,2.6rem);color:var(--text)}
+.st-times .st-tot{align-items:center;text-align:center}
+.st-times .st-tot b{font-size:1em;color:var(--muted)}
+.st-times .st-tot em{font-style:normal;font-size:.7em;color:var(--accent2);margin-top:4px}
+.st-times .st-rem{align-items:flex-end}
+.st-times .st-rem b{color:var(--accent2)}
+.st-times .st-rem.acabando b{color:var(--danger,#ff5d6c);animation:ptPulse 1s ease-in-out infinite}
 .st-ctrls{display:flex;justify-content:center;align-items:center;gap:clamp(10px,3vw,26px);margin:26px 0 18px;flex-wrap:wrap}
 .st-ctrls .btn{width:64px;height:64px;border-radius:50%;padding:0}
 .st-ctrls .btn .ic{width:26px;height:26px}
@@ -986,7 +1049,14 @@ html.has-bg .search input,html.has-bg .toolbar .search input{background-color:rg
   .pl-ctrls .main{width:46px;height:46px;box-shadow:none}
   .pl-ctrls .main .ic{width:22px;height:22px}
   .pl-ctrls #plNext{width:42px}
-  .pl-extra,#plAuto,#plStageBtn,#plTv,.pl-time{display:none!important}
+  #plAuto,#plStageBtn,#plTv{display:none!important}
+  .pl-extra{display:contents!important}
+  .pl-extra>:not(.pl-time){display:none!important}
+  .pl-time{display:flex!important;flex-direction:column;gap:0;margin:0;flex:none;order:2}
+  .pl-time .pt-col small,.pl-time .pt-info{display:none}
+  .pl-time .pt-col b{font-size:.82rem}
+  .pl-time .pt-rem b{font-size:.76rem}
+  .pl-info{order:1}.pl-ctrls{order:3}
   /* ---- abas ---- */
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--tab-h) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(var(--bar-rgb),.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(var(--ink-rgb),.07)}
   .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--faint);font-size:.68rem;font-weight:600;cursor:pointer;padding:6px 0 4px;position:relative}
@@ -1494,7 +1564,11 @@ body.dj-nopads .dk-pads{display:none}
         <button class="btn icon ghost" id="plFade" title="Fade out e encerrar agora (F)" aria-label="Fade out"><svg class="ic"><use href="#i-fade"/></svg></button>
       </div>
       <div class="pl-extra">
-        <span class="pl-time" id="plTime">0:00 / 0:00</span>
+        <span class="pl-time" id="plTime" aria-live="off">
+          <span class="pt-col"><small>Tocou</small><b id="ptEl">0:00</b></span>
+          <span class="pt-col pt-rem"><small>Falta</small><b id="ptRem">-0:00</b></span>
+          <span class="pt-info" id="ptInfo">Total 0:00</span>
+        </span>
         <label class="vol" title="Volume"><svg class="ic"><use href="#i-vol"/></svg><input type="range" id="plVol" min="0" max="1" step="0.01" value="1" aria-label="Volume"></label>
         <button class="btn icon ghost tgl" id="plAuto" title="Tocar a próxima automaticamente" aria-label="Tocar próxima automaticamente"><svg class="ic"><use href="#i-auto"/></svg></button>
         <button class="btn icon ghost" id="plStageBtn" title="Modo palco (T)" aria-label="Modo palco"><svg class="ic"><use href="#i-stage"/></svg></button>
@@ -1525,6 +1599,7 @@ body.dj-nopads .dk-pads{display:none}
     <div class="vp-slot" id="vpSlot">
       <div class="vidwrap brand" id="vidWrap">
         <video id="plVideo" class="vw-main" playsinline webkit-playsinline preload="auto"></video>
+        <video id="plVideo2" class="vw-main" playsinline webkit-playsinline preload="auto" hidden></video>
         <div class="vw-ext"></div>
         <div class="vw-card" hidden><img class="vc-bg" alt="" hidden><img class="vc-img" alt="" hidden><video class="vc-clip" playsinline preload="auto" hidden></video><div class="vc-txt"><div class="vc-t"></div><div class="vc-s"></div></div></div>
         <div class="vw-brand"><img class="vw-logo" alt="" hidden><div class="vw-title"></div><div class="vw-sub"></div><div class="vw-cue"></div></div>
@@ -1554,7 +1629,7 @@ body.dj-nopads .dk-pads{display:none}
     <div class="st-video" id="stVideo"></div>
     <div class="st-prog">
       <div class="st-bar" id="stBar"><i></i></div>
-      <div class="st-times"><span id="stCur">0:00</span><span id="stRem">-0:00</span></div>
+      <div class="st-times"><span><small>Tocou</small><b id="stCur">0:00</b></span><span class="st-tot"><small>Total</small><b id="stTot">0:00</b><em id="stInfo"></em></span><span class="st-rem"><small>Falta</small><b id="stRem">-0:00</b></span></div>
     </div>
     <div class="st-ctrls">
       <button class="btn" data-st="stop" aria-label="Parar"><svg class="ic"><use href="#i-stop"/></svg></button>
@@ -2826,7 +2901,7 @@ async function removeLocal(m){
 
 /* Metadados do evento publicados no Gist (cronograma lido pelo link do cliente) */
 const metaJSON=ev=>JSON.stringify({app:'palco-musical',v:2,nome:ev.nome,data:ev.data||'',hora:ev.hora||'',local:ev.local||'',endereco:ev.endereco||'',obsEvento:ev.obsEvento||'',
-  foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome})=>({id,nome})),marca:publicBrand(),cliente:ev.cliente||null},null,1);
+  foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome,continua},i)=>continua&&i?{id,nome,continua:true}:{id,nome}),marca:publicBrand(),cliente:ev.cliente||null},null,1);
 let pushT=null;
 function pushMeta(ev=state.evento,now=false){
   if(!ev?.gistId||!state.token)return Promise.resolve();
@@ -2935,6 +3010,8 @@ async function processGist(ev,gist){
       ev.momentos.splice(i>=0?i+1:ev.momentos.length,0,{id:meta.momentoId,nome:meta.momentoNome||'Novo momento'});
       evChanged=true;
     }
+    /* o cliente mandou música para um momento que continuava a anterior: ele passa a ter música própria */
+    {const mo=isCer(ev)&&(ev.momentos||[]).find(x=>x.id===meta.momentoId);if(mo?.continua){delete mo.continua;delete mo.aPartir;delete mo.aPartirId;evChanged=true}}
     const sug=parseInt(meta.ordem)||0;
     const max=state.musicas.reduce((a,m)=>Math.max(a,m.ordem||0),0);
     const m={
@@ -3066,11 +3143,27 @@ function paintCard(wrap,seg,url){
 }
 
 const Player={
+  /* dois elementos de mídia: um no ar e outro preparando a próxima música do remix */
+  els:[document.getElementById('plVideo'),document.getElementById('plVideo2')],
   el:document.getElementById('plVideo'),ext:null,get a(){return this.ext||this.el},bg:new Audio(),cur:null,url:null,fadeT:null,seeking:false,fadeInOn:false,done:false,raf:null,iv:null,
-  ctx:null,gain:null,bgGain:null,lv:1,vis:1,mt:null,parts:{},phase:'main',started:false,cardPlaying:false,cardEl:0,cardT0:0,mf:1,lastUi:0,cardOp:1,
+  ctx:null,V:null,bgGain:null,lv:1,vis:1,mt:null,parts:{},phase:'main',started:false,cardPlaying:false,cardEl:0,cardT0:0,mf:1,lastUi:0,cardOp:1,
+  momId:null,
+  get alt(){return this.els.find(e=>e!==this.el)},
+  get gain(){return this.V?.get(this.el)?.g||null},
+  voz(el){return this.V?.get(el)||null},
   get clip(){return $('#vidWrap .vc-clip')},
   get card(){return $('#vidWrap .vw-card')},
-  get playing(){return!!this.cur&&(this.phase==='main'?!this.a.paused:this.cardPlaying)},
+  get playing(){return!!this.cur&&(!!Remix.ativo||(this.phase==='main'?!this.a.paused:this.cardPlaying))},
+  /* nome do momento que está no ar (pode ser um momento que continua a mesma música) */
+  cue(){const m=this.cur;if(!m)return'';if(isCer()&&this.momId&&this.momId!==m.momentoId){const mo=momPorId(this.momId);if(mo)return mo.nome}return cueOf(m)},
+  /* o que vem depois: outro momento com a mesma música, a próxima do remix ou a próxima música */
+  seguinte(){
+    const cur=this.cur;
+    if(!cur){const f=sorted().find(m=>m.status==='pronta');return f?{cue:cueOf(f),desc:descOf(f),m:f}:null}
+    const n=this.nextOf(cur),mesmo=n&&n.momentoId===cur.momentoId&&this.momId===cur.momentoId;
+    if(!mesmo){const c=Cadeia.seguinte();if(c)return{cue:c.nome,desc:'Mesma música, sem parar'+(c.aPartir>0?` · troca aos ${fmt(c.aPartir)}`:' · troca no ▶▶'),mo:c}}
+    return n?{cue:cueOf(n),desc:descOf(n)+(Remix.emendar(cur,n)?' · remix':''),m:n}:null;
+  },
   get initialPhase(){return this.mt?.antes?'pre':'main'},
   hasVisual(){const m=this.cur;return!!(m&&(m.video||this.mt?.antes||this.mt?.depois))},
   /* liga os eventos do elemento de mídia (arquivo ou link) ao player */
@@ -3079,13 +3172,12 @@ const Player={
     a.addEventListener('timeupdate',()=>{if(meu())this.onTime()});
     a.addEventListener('play',()=>{if(meu()){this.watch();this.ui()}});
     a.addEventListener('pause',()=>{if(!meu())return;if(this.phase==='main'){this.unwatch();this.bg.pause()}this.ui()});
-    a.addEventListener('ended',()=>{if(meu()&&this.phase==='main')this.mainEnded()});
+    a.addEventListener('ended',()=>{if(meu()&&this.phase==='main'&&!Remix.ativo)this.mainEnded()});
     a.addEventListener('error',()=>{if(!meu()||!this.cur)return;if(a.erro)toast(esc(a.erro),'err',8000);else if(a.src)toast('Este navegador não conseguiu reproduzir o arquivo. Baixe-o e converta (MP3 para música, MP4/H.264 para vídeo).','err',7000)});
   },
   init(){
-    const a=this.el;a.preload='auto';
+    for(const e of this.els){e.preload='auto';e.preservesPitch=true;e.webkitPreservesPitch=true;this.bindMedia(e)}
     this.bg.preload='auto';this.bg.loop=true;
-    this.bindMedia(a);
     $('#vpFs').onclick=()=>this.fullscreen();
     $('#vpTv').onclick=()=>Telao.toggle();
     $('#plTv').onclick=()=>Telao.toggle();
@@ -3094,8 +3186,8 @@ const Player={
     const sk=$('#plSeek');
     sk.addEventListener('input',()=>{this.seeking=true;sk.style.setProperty('--p',sk.value/10+'%')});
     sk.addEventListener('change',()=>{
-      const d=a.duration||0;
-      if(d&&this.cur&&this.phase==='main'){const{ini,end}=this.bounds();a.currentTime=Math.max(ini,Math.min(end-0.15,sk.value/1000*d));this.fadeInOn=false}
+      const a=this.a,d=a.duration||0;
+      if(d&&this.cur&&this.phase==='main'){if(Remix.ativo)Remix.concluir();const{ini,end}=this.bounds();this.a.currentTime=Math.max(ini,Math.min(end-0.15,sk.value/1000*d));this.fadeInOn=false}
       this.seeking=false;this.onTime();
     });
     const vol=$('#plVol');vol.value=state.volume;
@@ -3119,11 +3211,12 @@ const Player={
       if(!this.ctx){
         const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
         this.ctx=new C();
-        const src=this.ctx.createMediaElementSource(this.el);this.gain=this.ctx.createGain();src.connect(this.gain).connect(this.ctx.destination);this.el.volume=1;
+        /* cada elemento ganha filtro, EQ (graves/agudos) e volume próprios: é o que o remix usa nas passagens */
+        const V=new Map();for(const e of this.els){V.set(e,mkVoz(this.ctx,e,this.ctx.destination));e.volume=1}this.V=V;
         const bs=this.ctx.createMediaElementSource(this.bg);this.bgGain=this.ctx.createGain();bs.connect(this.bgGain).connect(this.ctx.destination);this.bg.volume=1;
       }
       if(this.ctx.state==='suspended')this.ctx.resume();
-    }catch{this.gain=null;this.bgGain=null}
+    }catch{this.V=null;this.bgGain=null}
   },
   volOrig(){const v=this.mt?.volOriginal;return v==null?1:v},
   setVol(v){
@@ -3186,10 +3279,12 @@ const Player={
     const porLink=!blob&&linkTocavel(m.link);
     if(!blob&&!porLink){toast(m.link?esc(linkAviso(m.link)):'O arquivo desta música ainda não está disponível.','warn',7000);return}
     if(porLink&&!navigator.onLine){toast('Sem internet: esta música é um link e precisa de conexão para tocar.','err',7000);return}
+    Remix.reset();
     this.clearFade();this.a.pause();this.cardPlaying=false;this.unwatch();this.freeParts();
     if(this.ext){this.ext.destroy();this.ext=null}
     if(this.url){URL.revokeObjectURL(this.url);this.url=null}
-    this.cur=m;this.done=false;this.fadeInOn=false;this.started=false;this.mf=1;
+    this.el.playbackRate=1;this.el.style.zIndex='';Remix.vozNeutra(this.voz(this.el));
+    this.cur=m;this.momId=m.momentoId||null;this.done=false;this.fadeInOn=false;this.started=false;this.mf=1;
     this.mt=temMontagem(m)?m.montagem:null;
     if(this.mt){for(const p of PARTS){const s=this.mt[p];if(!s||(p!=='trilha'&&s.tipo==='texto'))continue;const b=await DB.get('audios',partKey(m.id,p));if(b)this.parts[p]=URL.createObjectURL(b)}}
     if(porLink){
@@ -3214,6 +3309,7 @@ const Player={
     if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:isCer()?cueOf(m):m.titulo,artist:descOf(m),album:state.evento?.nome||'Palco Musical'})}catch{}}
     if(autoplay)await this.play();else{this.setK(1);this.ui();this.onTime()}
     renderList();
+    Remix.aoCarregar(m);
   },
   bgPlay(){if(this.parts.trilha&&this.bg.paused){this.setBg(0);this.bg.play().catch(()=>{})}},
   async play(){
@@ -3237,6 +3333,7 @@ const Player={
     this.watch();this.ui();
   },
   pauseAll(){
+    if(Remix.ativo)Remix.interromper();
     if(this.phase==='main')this.a.pause();
     else{this.cardEl=this.cardElapsed();this.cardPlaying=false;this.clip.pause();this.unwatch()}
     this.bg.pause();this.ui();
@@ -3246,7 +3343,7 @@ const Player={
     this.play();
   },
   mainEnded(){
-    if(this.done||this.phase!=='main')return;
+    if(this.done||this.phase!=='main'||Remix.ativo)return;
     if(this.mt?.depois){
       this.phase='post';this.cardEl=0;this.a.pause();
       if(this.parts.trilha&&!this.mt.trilha.emTudo)this.bg.pause();
@@ -3271,6 +3368,7 @@ const Player={
   tick(){
     const m=this.cur;if(!m)return;
     const now=performance.now();
+    if(now-this.lastUi>100){this.lastUi=now;this.onTime()} /* relógio em tempo real (10x por segundo) */
     if(this.phase!=='main'){
       if(!this.cardPlaying)return;
       const el=this.cardElapsed(),L=this.cardLen();
@@ -3278,11 +3376,13 @@ const Player={
       if(ended){if(this.phase==='pre')this.enterMain();else this.afterEnd();return}
       if(!this.fadeT&&!this.isClip()){const op=this.phase==='pre'?Math.min(1,(L-el)/0.6):Math.min(1,el/0.6);this.cardOp=Math.max(0,op);this.card.style.opacity=this.cardOp}
       this.bgTick();
-      if(now-this.lastUi>250){this.lastUi=now;this.onTime()}
       return;
     }
+    if(Remix.ativo)return; /* durante a passagem do remix, o motor do remix cuida dos volumes */
     const a=this.a;if(a.paused)return;
     const t=a.currentTime,{ini,end,cut}=this.bounds();
+    Cadeia.tick(t);
+    if(!this.fadeT&&Remix.verificar(t))return;
     if(cut&&t>=end-0.012&&!this.done){this.clearFade();this.mainEnded();return}
     if(this.fadeT)return;
     let k=1;
@@ -3298,6 +3398,8 @@ const Player={
   },
   async stop(mark=true){
     if(!this.cur)return;this.clearFade();
+    if(Remix.ativo)Remix.interromper();
+    this.momId=this.cur.momentoId||null;
     const{ini}=this.bounds();const played=this.phase==='post'?999:this.phase==='main'?this.a.currentTime-ini:0;
     this.cardPlaying=false;this.clip.pause();this.a.pause();this.unwatch();this.bg.pause();
     await this.seekTo(ini);
@@ -3312,6 +3414,8 @@ const Player={
   /* fade manual (F): baixa tudo junto — vídeo, introdução e música de fundo — e encerra */
   fade(ms=3000){
     if(!this.playing||this.fadeT)return;
+    if(Remix.ativo)Remix.concluir();
+    Remix.cancelarPrep();this.fadeManual=true; /* fade manual encerra: não emenda a próxima do remix */
     const k0=this.vis,c0=this.cardOp,v0=this.clip.volume,t0=performance.now();
     this.fadeT=setInterval(()=>{
       const p=Math.min(1,(performance.now()-t0)/ms);this.mf=1-p;
@@ -3325,8 +3429,9 @@ const Player={
     const cur=this.cur;if(!cur||this.done)return;
     this.done=true;this.cardPlaying=false;this.unwatch();this.clip.pause();this.bg.pause();this.card.hidden=true;
     await this.markPlayed(cur);
-    const n=this.nextOf(cur);
-    if(n)await this.load(n,state.auto);
+    const n=this.nextOf(cur),manual=this.fadeManual;this.fadeManual=false;
+    /* no remix (sem análise de batida, ex.: links) a próxima do mesmo momento entra direto, sem pausa */
+    if(n)await this.load(n,state.auto||(!manual&&Remix.emendar(cur,n)));
     else{this.setK(1);this.ui();toast('Fim do cronograma. 🎉','ok')}
   },
   async markPlayed(m){
@@ -3336,31 +3441,60 @@ const Player={
   },
   nextOf(m){const l=sorted();const i=l.findIndex(x=>x.id===m?.id);return l.slice(i+1).find(hasAudio)||null},
   prevOf(m){const l=sorted();const i=l.findIndex(x=>x.id===m?.id);return l.slice(0,Math.max(0,i)).reverse().find(hasAudio)||null},
-  next(){const n=this.cur?this.nextOf(this.cur):sorted().find(hasAudio);if(n)this.load(n,this.playing||!this.cur);else toast('Não há próxima música pronta.','warn')},
+  next(){
+    if(Remix.ativo){Remix.concluir();return}
+    const cur=this.cur;
+    if(cur&&this.started&&this.playing){
+      const n=this.nextOf(cur),mesmo=n&&n.momentoId===cur.momentoId&&this.momId===cur.momentoId;
+      /* remix: passa para a próxima música do momento agora, no próximo compasso */
+      if(mesmo&&Remix.agora())return;
+      /* o próximo momento continua a mesma música: só troca o nome do momento, sem parar o som */
+      const c=!mesmo&&Cadeia.seguinte();if(c){Cadeia.avancar(c);return}
+    }
+    const n=cur?this.nextOf(cur):sorted().find(hasAudio);if(n)this.load(n,this.playing||!cur);else toast('Não há próxima música pronta.','warn');
+  },
   async prev(){
     if(!this.cur)return;
+    if(this.momId&&this.momId!==this.cur.momentoId){Cadeia.voltar();return}
     const{ini}=this.bounds();
     const prog=this.phase!==this.initialPhase||(this.phase==='main'?this.a.currentTime-ini:this.cardElapsed())>3;
     if(this.started&&prog){const was=this.playing;await this.stop(false);if(was)this.play();return}
     const p=this.prevOf(this.cur);if(p)this.load(p,this.playing);else this.stop(false);
   },
   seekBy(s){if(!this.cur||!this.a.duration||this.phase!=='main')return;const{ini,end}=this.bounds();this.a.currentTime=Math.max(ini,Math.min(end-0.15,this.a.currentTime+s));this.fadeInOn=false},
+  /* tempo da música no ar: o que já tocou, o que falta (em tempo real, contando o andamento) e o total do trecho */
+  tempos(){
+    const m=this.cur;if(!m)return null;
+    if(this.phase!=='main'){const el=this.cardElapsed(),L=this.cardLen();return{el,tot:L,rem:Math.max(0,L-el),info:[FASE[this.phase]]}}
+    const a=this.a,c=a.currentTime||0,{ini,end,cut}=this.bounds(),r=a.playbackRate||1;
+    const t={el:Math.max(0,c-ini),tot:Math.max(0,end-ini),rem:Math.max(0,end-c)/r,info:[]};
+    if(ini>0||cut)t.info.push(`✂ ${fmtP(ini)} → ${fmtP(end)}`);
+    if(Remix.ativo)t.info.push('⇄ mixando');
+    else if(Remix.plano&&Remix.prep&&this.started){const s=(Remix.plano.S-c)/r;if(s>0)t.info.push(`⇄ passagem em ${fmt(Math.ceil(s))}`)}
+    const cd=this.started&&Cadeia.seguinte();
+    if(cd&&cd.aPartir>c&&(!cd.aPartirId||cd.aPartirId===m.id))t.info.push(`${cd.nome} em ${fmt(Math.ceil((cd.aPartir-c)/r))}`);
+    return t;
+  },
   onTime(){
-    const a=this.a,sk=$('#plSeek');
+    const a=this.a,sk=$('#plSeek'),T=this.tempos();
     if(this.cur&&this.phase!=='main'){
-      const el=this.cardElapsed(),L=this.cardLen();
       sk.value=0;['--a','--b','--p'].forEach(v=>sk.style.setProperty(v,'0%'));
-      $('#plTime').innerHTML=`${fmt(el)} / ${fmt(L)}<small>${FASE[this.phase]}</small>`;
-      $('#vidWrap').classList.toggle('brand',this.brandMode());
-      Stage.tick();return;
+    }else{
+      const d=isFinite(a.duration)?a.duration:0,c=a.currentTime||0;
+      const{ini,end}=this.bounds();
+      sk.style.setProperty('--a',(d&&this.cur?ini/d*100:0)+'%');
+      sk.style.setProperty('--b',(d&&this.cur?end/d*100:100)+'%');
+      if(!this.seeking){const p=d?c/d*1000:0;sk.value=p;sk.style.setProperty('--p',p/10+'%')}
     }
-    const d=isFinite(a.duration)?a.duration:0,c=a.currentTime||0;
-    const{ini,end,cut}=this.bounds();
-    sk.style.setProperty('--a',(d&&this.cur?ini/d*100:0)+'%');
-    sk.style.setProperty('--b',(d&&this.cur?end/d*100:100)+'%');
-    if(!this.seeking){const p=d?c/d*1000:0;sk.value=p;sk.style.setProperty('--p',p/10+'%')}
-    const trimmed=this.cur&&(ini>0||cut);
-    $('#plTime').innerHTML=this.cur?`${fmt(Math.max(0,c-ini))} / ${fmt(Math.max(0,end-ini))}${trimmed?`<small>✂ ${fmtP(ini)} → ${fmtP(end)}</small>`:''}`:'0:00 / 0:00';
+    const el=T?fmt(T.el):'0:00',rem='-'+(T?fmt(Math.ceil(T.rem-.05)):'0:00'),tot=T?fmt(T.tot):'0:00';
+    const info=T?['Total '+tot,...T.info].join(' · '):'Total 0:00';
+    const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
+    set('ptEl',el);set('ptRem',rem);set('ptInfo',info);
+    $('#plTime').classList.toggle('acabando',!!(T&&this.playing&&T.rem<=10&&T.tot>15));
+    $('#plTime').title=T?`Tocou ${el} · falta ${rem.slice(1)} · total ${tot}`:'';
+    /* música no ar na lista do cronograma */
+    const lv=T?`${el} · -${rem.slice(1)}`:'';
+    $$('[data-live]').forEach(e=>{if(e.dataset.live===this.cur?.id){if(e.textContent!==lv)e.textContent=lv;e.hidden=!T}else e.hidden=true});
     $('#vidWrap').classList.toggle('brand',this.brandMode());
     Stage.tick();
   },
@@ -3368,12 +3502,12 @@ const Player={
     const m=this.cur,playing=this.playing;
     $('#plPlay').innerHTML=icon(playing?'pause':'play');
     $('#plCover').classList.toggle('on',!!playing);
-    $('#plTitle').textContent=m?cueOf(m):'Nenhuma música carregada';
-    $('#plSub').textContent=m?`${descOf(m)}${this.mt?' · montagem':''}${!this.started?' · preparada':this.phase!=='main'?' · '+FASE[this.phase]:''}`:'Toque em ▶ em uma música da lista';
+    $('#plTitle').textContent=m?this.cue():'Nenhuma música carregada';
+    $('#plSub').textContent=m?`${descOf(m)}${this.mt?' · montagem':''}${!this.started?' · preparada':this.phase!=='main'?' · '+FASE[this.phase]:''}${Remix.ativo?' · ⇄ mixando com “'+(Remix.ativo.B.m.titulo||'')+'”':''}`:'Toque em ▶ em uma música da lista';
     $('#plAuto').classList.toggle('on',state.auto);$('#stAuto')?.classList.toggle('on',state.auto);
     $('#admin').classList.toggle('sem-player',!m);
     $$('.song').forEach(li=>{const cur=m&&li.dataset.id===m.id;li.classList.toggle('is-current',!!cur);const b=$('.pbtn',li);if(b)b.innerHTML=icon(cur&&playing?'pause':'play')});
-    $$('.moment[data-drag]').forEach(li=>li.classList.toggle('has-cur',!!(m&&m.momentoId===li.dataset.drag)));
+    $$('.moment[data-drag]').forEach(li=>li.classList.toggle('has-cur',!!(m&&(this.momId||m.momentoId)===li.dataset.drag)));
     if(!m){$('#plSeek').value=0;['--p','--a'].forEach(v=>$('#plSeek').style.setProperty(v,'0%'));$('#plSeek').style.setProperty('--b','100%')}
     if(!$('#vpanel').classList.contains('in-stage'))$('#vpanel').hidden=!this.hasVisual();
     $('#plTv').classList.toggle('on',Telao.open);
@@ -3390,7 +3524,7 @@ function vidLabels(){
   return{
     title,
     sub:hom||(fmtDate(ev?.data)||''),
-    cue:m&&marca.telaoMomento?(isCer(ev)?cueOf(m):m.titulo):''
+    cue:m&&marca.telaoMomento?(isCer(ev)?(m===Player.cur?Player.cue():cueOf(m)):m.titulo):''
   };
 }
 function paintVidBrand(wrap,{title,sub,cue}){
@@ -3430,7 +3564,7 @@ const Telao={
   sendState(){
     if(!this.open){if(this.win){this.win=null;clearInterval(this.iv);$('#plTv')?.classList.remove('on')}return}
     const P=Player,a=P.a;
-    this.post({t:'state',id:P.cur?.id||null,phase:P.phase,playing:P.playing,time:a.currentTime,cardEl:P.cur?P.cardElapsed():0,cardOp:P.cardOp,brand:P.brandMode(),op:P.vis,labels:vidLabels()});
+    this.post({t:'state',id:P.cur?.id||null,phase:P.phase,playing:P.playing,time:a.currentTime,rate:a.playbackRate||1,cardEl:P.cur?P.cardElapsed():0,cardOp:P.cardOp,brand:P.brandMode(),op:P.vis,labels:vidLabels()});
   }
 };
 window.addEventListener('message',e=>{
@@ -3921,29 +4055,26 @@ const Stage={
   get on(){return!$('#stage').hidden},
   render(){
     if(!this.on)return;
-    const m=Player.cur,n=m?Player.nextOf(m):sorted().find(x=>x.status==='pronta');
+    const m=Player.cur,sg=Player.seguinte();
     $('#stEvent').textContent=state.evento?.nome||'';
-    $('#stTitle').textContent=m?cueOf(m):'Nenhuma música carregada';
+    $('#stTitle').textContent=m?Player.cue():'Nenhuma música carregada';
     $('#stSub').textContent=m?(isCer()?descOf(m):`${m.turma} · Prof. ${m.professora}`):'';
     $('#stCut').textContent=m?[Player.phase!=='main'?FASE[Player.phase]:'',trechoTxt(m)?'✂ '+trechoTxt(m):'',Player.mt?'montagem':''].filter(Boolean).join(' · '):'';
     $('#stObs').textContent=m?.obs||'';
-    $('#stNext').textContent=n?`${cueOf(n)}${isCer()?' — '+n.titulo:' · '+n.turma}`:'—';
+    $('#stNext').textContent=sg?(sg.mo?`${sg.cue} — ${sg.desc}`:`${sg.cue}${isCer()?' — '+sg.m.titulo:' · '+sg.m.turma}`):'—';
     $('#stPlayIc').innerHTML=`<use href="#i-${Player.playing?'pause':'play'}"/>`;
     this.placeVideo();
     this.tick();
   },
   tick(){
     if(!this.on)return;
-    if(Player.cur&&Player.phase!=='main'){
-      const el=Player.cardElapsed(),L=Player.cardLen();
-      $('#stBar i').style.width=(L?Math.min(100,el/L*100):0)+'%';
-      $('#stCur').textContent=fmt(el);$('#stRem').textContent='-'+fmt(Math.max(0,L-el));
-      return;
-    }
-    const a=Player.a,c=a.currentTime||0,{ini,end}=Player.bounds(),len=Math.max(0,end-ini);
-    $('#stBar i').style.width=(Player.cur&&len?Math.min(100,Math.max(0,(c-ini)/len*100)):0)+'%';
-    $('#stCur').textContent=fmt(Math.max(0,c-ini));
-    $('#stRem').textContent='-'+fmt(Math.max(0,end-c));
+    const T=Player.tempos();
+    $('#stBar i').style.width=(T&&T.tot?Math.min(100,Math.max(0,T.el/T.tot*100)):0)+'%';
+    $('#stCur').textContent=T?fmt(T.el):'0:00';
+    $('#stRem').textContent='-'+(T?fmt(Math.ceil(T.rem-.05)):'0:00');
+    $('#stTot').textContent=T?fmt(T.tot):'0:00';
+    $('#stInfo').textContent=T?T.info.join(' · '):'';
+    $('#stage .st-rem')?.classList.toggle('acabando',!!(T&&Player.playing&&T.rem<=10&&T.tot>15));
   }
 };
 
@@ -4148,6 +4279,7 @@ function songRow(m,{pos=0,compact=false,inMoment=false,drag=false}={}){
       ${m.obs?`<div class="obs">${icon('note')}<span>${esc(m.obs)}</span></div>`:''}
     </div>
     <div class="meta">
+      <span class="chip c-live" data-live="${m.id}" title="Tocou · falta" ${isCur?'':'hidden'}></span>
       <span class="chip c-${m.status}" ${m.erro?`title="${esc(m.erro)}"`:''}>${STATUS[m.status]||m.status}</span>
       ${m.link?`<button type="button" class="chip c-link chip-btn" data-s="anexar" title="${linkTocavel(m.link)?`Toca pela internet, direto do ${esc(m.link.nome)}. `:''}Clique para baixar e anexar o arquivo (mantém início, fim e observações)">${icon('link')}${esc(m.link.nome)} · ${linkTocavel(m.link)?'online':'só link'} · ${icon('download')}anexar</button>`:''}
       ${m.video?`<span class="chip c-soft">${icon('video')}Vídeo</span>`:''}
@@ -4157,6 +4289,7 @@ function songRow(m,{pos=0,compact=false,inMoment=false,drag=false}={}){
     </div>
     <div class="acts">
       ${compact?'':`<button class="btn icon ghost sm" data-s="up" title="Subir" aria-label="Subir">${icon('up')}</button><button class="btn icon ghost sm" data-s="down" title="Descer" aria-label="Descer">${icon('down')}</button>`}
+      ${inMoment&&cer?`<button class="btn sm ghost s-trocar" data-s="edit" title="Trocar a música, o arquivo ou o trecho" aria-label="Trocar ${esc(m.titulo)}">${icon('edit')}<span>Trocar</span></button>`:''}
       <button class="btn icon ghost sm" data-s="more" title="Mais opções" aria-label="Mais opções">${icon('more')}</button>
     </div>
   </${tag}>`;
@@ -4167,21 +4300,27 @@ function renderMoments(){
   const byM=new Map(),orf=[];
   sorted().forEach(m=>{if(m.momentoId&&(ev.momentos||[]).some(x=>x.id===m.momentoId)){if(!byM.has(m.momentoId))byM.set(m.momentoId,[]);byM.get(m.momentoId).push(m)}else orf.push(m)});
   if(!(ev.momentos||[]).length&&!orf.length)return`<li class="empty">${icon('list')}<h3>Cronograma vazio</h3><p>Monte a sequência de momentos do evento.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary" data-a="cron">${icon('list')}Montar cronograma</button></div></li>`;
-  let h=(ev.momentos||[]).map((mo,i)=>{
-    const list=byM.get(mo.id)||[];const hasCur=list.some(x=>x.id===cur?.id);
-    return`<li class="moment ${list.length?'':'is-empty'} ${hasCur?'has-cur':''} ${state.novos.has(mo.id)?'is-new':''}" data-drag="${mo.id}" draggable="true">
+  const moms=ev.momentos||[];
+  let h=moms.map((mo,i)=>{
+    const list=byM.get(mo.id)||[];const hasCur=cur&&Player.momId?Player.momId===mo.id:list.some(x=>x.id===cur?.id);
+    const cont=!!mo.continua&&i>0&&!list.length,mix=!!mo.mix?.on&&list.length>1;
+    const orig=cont?Cadeia.origem(moms[i-1].id):null,doOrig=orig?(byM.get(orig.id)||[]):[],ult=doOrig[doOrig.length-1];
+    const sub=cont?'↳ mesma música do anterior':list.length>1?`${list.length} músicas${mix?' · remix':''}`:list.length?'':'Aguardando música';
+    return`<li class="moment ${list.length||cont?'':'is-empty'} ${cont?'is-cont':''} ${mix?'is-mix':''} ${hasCur?'has-cur':''} ${state.novos.has(mo.id)?'is-new':''}" data-drag="${mo.id}" draggable="true">
       <div class="mo-h">
         <span class="grip" title="Arraste para reordenar">${icon('grip')}</span>
         <span class="mo-n">${String(i+1).padStart(2,'0')}</span>
-        <div class="mo-t"><strong>${esc(mo.nome)}</strong><small>${list.length>1?list.length+' músicas':list.length?'':'Aguardando música'}</small></div>
+        <div class="mo-t"><strong>${esc(mo.nome)}</strong><small>${sub}</small></div>
+        ${list.length>1?`<button class="btn sm ${mix?'mo-mixon':'ghost'}" data-mo="remix" data-mid="${mo.id}" title="Emendar as músicas deste momento com o BPM sincronizado">${icon('auto')}${mix?'Remix':'Emendar'}</button>`:''}
         <div class="acts">
           <button class="btn icon ghost sm" data-mo="up" data-mid="${mo.id}" title="Subir" aria-label="Subir momento">${icon('up')}</button>
           <button class="btn icon ghost sm" data-mo="down" data-mid="${mo.id}" title="Descer" aria-label="Descer momento">${icon('down')}</button>
           <button class="btn icon ghost sm" data-mo="more" data-mid="${mo.id}" title="Opções do momento" aria-label="Opções do momento">${icon('more')}</button>
         </div>
       </div>
-      <div class="mo-songs">${list.length?list.map(m=>songRow(m,{compact:true,inMoment:true})).join('')
-        :`<div class="slot-empty">${icon('music')}<span>${ev.gistId?'Aguardando envio '+t.de:'Sem música'}</span><button class="btn sm" data-mo="add" data-mid="${mo.id}">${icon('plus')}Adicionar</button></div>`}</div>
+      <div class="mo-songs">${list.length?list.map((m,j)=>songRow(m,{compact:true,inMoment:true})+(mix&&list[j+1]?`<div class="mo-tr">${icon('auto')}<span>${esc(trRemixTxt(m,list[j+1]))}</span></div>`:'')).join('')
+        :cont?`<div class="slot-cont">${icon('next')}<span>Continua <b>${esc(ult?.titulo||'a música anterior')}</b>${orig&&orig.id!==moms[i-1].id?` (de ${esc(orig.nome)})`:''} sem parar<small>${mo.aPartir>0?`o nome muda sozinho aos ${fmtP(mo.aPartir)}`:'o nome muda no ▶▶ Próximo'}</small></span><button class="btn sm" data-mo="cont" data-mid="${mo.id}">${icon('edit')}Ajustar</button></div>`
+        :`<div class="slot-empty">${icon('music')}<span>${ev.gistId?'Aguardando envio '+t.de:'Sem música'}</span>${i>0?`<button class="btn sm ghost" data-mo="cont" data-mid="${mo.id}" title="A música do momento anterior continua tocando, sem parar">${icon('next')}Mesma do anterior</button>`:''}<button class="btn sm" data-mo="add" data-mid="${mo.id}">${icon('plus')}Adicionar</button></div>`}</div>
     </li>`}).join('');
   if(orf.length)h+=`<li class="moment orphan"><div class="mo-h"><span class="mo-n">—</span><div class="mo-t"><strong>Sem momento definido</strong><small>Edite a música para escolher o momento</small></div></div><div class="mo-songs">${orf.map(m=>songRow(m,{compact:true,inMoment:true})).join('')}</div></li>`;
   return h;
@@ -4194,7 +4333,7 @@ function renderList(){
   $('#filters').innerHTML=[['todas',cer?'Cronograma':'Todas'],['pendentes','A tocar'],['tocadas','Tocadas'],['problemas','Com erro']]
     .filter(([k])=>k!=='problemas'||c.problemas).map(([k,l])=>`<button data-f="${k}" class="${state.filtro===k?'on':''}">${l}<em>${k==='todas'&&cer?(ev.momentos||[]).length:c[k]}</em></button>`).join('');
   if(cer){
-    const moms=ev.momentos||[];const filled=moms.filter(mo=>all.some(m=>m.momentoId===mo.id)).length;
+    const moms=ev.momentos||[];const filled=moms.filter((mo,i)=>all.some(m=>m.momentoId===mo.id)||(mo.continua&&i>0)).length;
     $('#stats').innerHTML=`
       <div class="stat"><b>${filled}/${moms.length}</b><span>Momentos com música</span></div>
       <div class="stat s-ok"><b>${all.filter(m=>m.status==='pronta').length}</b><span>Prontas</span></div>
@@ -4225,24 +4364,26 @@ function renderList(){
 function renderNextCard(){
   const box=$('#nextCard');if(!box)return;
   const cur=Player.cur;
-  const nx=cur?Player.nextOf(cur):sorted().find(m=>m.status==='pronta');
+  const nx=Player.seguinte();
   box.innerHTML=`<span class="eyebrow">${icon('music')} Cronograma</span>
-    <div class="nx"><small>Agora</small><strong>${cur?esc(cueOf(cur)):'—'}</strong><small>${cur?esc(descOf(cur)):'Nenhuma música carregada'}</small></div>
-    <div class="nx"><small>A seguir</small><strong>${nx?esc(cueOf(nx)):'—'}</strong><small>${nx?esc(descOf(nx)):'Nada na fila'}</small></div>
+    <div class="nx"><small>Agora</small><strong>${cur?esc(Player.cue()):'—'}</strong><small>${cur?esc(descOf(cur)):'Nenhuma música carregada'}</small></div>
+    <div class="nx"><small>A seguir</small><strong>${nx?esc(nx.cue):'—'}</strong><small>${nx?esc(nx.desc):'Nada na fila'}</small></div>
     <button class="btn sm block" style="margin-top:6px" id="ncStage">${icon('stage')}Modo palco</button>`;
   $('#ncStage').onclick=()=>Stage.open();
 }
 
 function bindSongs(ul){
   ul.addEventListener('click',async e=>{
-    const a=e.target.closest('[data-a]');
-    if(a){({links:openLinks,add:()=>openSongForm(),cron:openCronograma})[a.dataset.a]?.();return}
+    /* os botões [data-a] já são tratados no #main (antes abriam a janela duas vezes) */
+    if(e.target.closest('[data-a]'))return;
     const mo=e.target.closest('[data-mo]');
     if(mo){
       const id=mo.dataset.mid,k=mo.dataset.mo;
       if(k==='up'||k==='down')moveMoment(id,k==='up'?-1:1);
       else if(k==='add')openSongForm(null,id);
       else if(k==='more')openMomentMenu(id);
+      else if(k==='remix')openRemix(id);
+      else if(k==='cont')openContinua(id);
       return;
     }
     const b=e.target.closest('[data-s]');if(!b)return;
@@ -4251,6 +4392,7 @@ function bindSongs(ul){
     if(act==='play'){if(Player.cur?.id===m.id)Player.toggle();else Player.load(m,true)}
     else if(act==='up'||act==='down')move(m.id,act==='up'?-1:1);
     else if(act==='more')openSongMenu(m);
+    else if(act==='edit')openSongForm(m);
     else if(act==='anexar')openAnexarLink(m);
   });
   ul.addEventListener('dblclick',e=>{const li=e.target.closest('.song');if(!li||e.target.closest('button'))return;const m=state.musicas.find(x=>x.id===li.dataset.id);if(m&&hasAudio(m))Player.load(m,true)});
@@ -4293,10 +4435,14 @@ async function moveMoment(id,dir){
    ========================================================= */
 function openMomentMenu(mid){
   const ev=state.evento,mo=ev.momentos.find(x=>x.id===mid);if(!mo)return;
-  const n=state.musicas.filter(m=>m.momentoId===mid).length;
-  openModal(`${modalHead(esc(mo.nome),n?`${n} música(s) neste momento`:'Ainda sem música')}
+  const idx=ev.momentos.findIndex(x=>x.id===mid);
+  const ms=sorted().filter(m=>m.momentoId===mid),n=ms.length;
+  openModal(`${modalHead(esc(mo.nome),n?`${n} música(s) neste momento${n>1&&mo.mix?.on?' · remix':''}`:mo.continua&&idx>0?'Continua a música do momento anterior':'Ainda sem música')}
     <div class="sheet-list">
-      <button data-m="add">${icon('plus')}Adicionar música manualmente</button>
+      ${ms.map(m=>`<button data-m="trocar" data-id="${m.id}">${icon('edit')}<span>Trocar a música<small>${esc(m.titulo)}${m.artista?' — '+esc(m.artista):''}</small></span></button>`).join('')}
+      <button data-m="add">${icon('plus')}${n?'Adicionar outra música (tocam emendadas ou em sequência)':'Adicionar música'}</button>
+      ${n?`<button data-m="remix">${icon('auto')}<span>Remix: emendar as músicas com o BPM sincronizado<small>${mo.mix?.on?'Ligado':'Desligado'}${n<2?' · precisa de 2 músicas ou mais':''}</small></span></button>`:''}
+      ${idx>0&&!n?`<button data-m="cont">${icon('next')}<span>${mo.continua?'Ajustar a continuação da música anterior':'Usar a mesma música do momento anterior (sem parar)'}</span></button>`:''}
       <button data-m="ren">${icon('edit')}Renomear momento</button>
       <button data-m="cron">${icon('list')}Editar cronograma completo</button>
       <button data-m="del" class="danger">${icon('trash')}Excluir momento</button>
@@ -4304,14 +4450,18 @@ function openMomentMenu(mid){
   {onMount:(md,close)=>{md.onclick=async e=>{
     const b=e.target.closest('[data-m]');if(!b)return;close();
     const k=b.dataset.m;
-    if(k==='add')openSongForm(null,mid);
+    if(k==='trocar'){const m=state.musicas.find(x=>x.id===b.dataset.id);if(m)openSongForm(m)}
+    else if(k==='add')openSongForm(null,mid,{modo:'junto'});
+    else if(k==='remix')openRemix(mid);
+    else if(k==='cont')openContinua(mid);
     else if(k==='cron')openCronograma();
     else if(k==='ren'){const v=await promptDialog('Renomear momento','Nome do momento',mo.nome);if(v){mo.nome=v;await saveEvento(ev);pushMeta(ev);renderList();Player.ui()}}
     else if(k==='del'){
       const r=await confirmDialog(`O momento <b>${esc(mo.nome)}</b> será removido do cronograma (e do link do cliente).`,{title:'Excluir momento',ok:'Excluir',danger:true,check:n?{label:`Excluir também ${n>1?'as '+n+' músicas':'a música'} deste momento`,checked:false}:null});
       if(!(n?r.ok:r))return;
       if(n&&r.checked){for(const m of state.musicas.filter(x=>x.momentoId===mid)){if(Player.cur?.id===m.id){Player.a.pause();Player.cur=null}await removeLocal(m)}}
-      ev.momentos=ev.momentos.filter(x=>x.id!==mid);await saveEvento(ev);pushMeta(ev);renderList();Player.ui();toast('Momento excluído.','ok');
+      ev.momentos=ev.momentos.filter(x=>x.id!==mid);if(ev.momentos[0]?.continua)delete ev.momentos[0].continua;
+      await saveEvento(ev);pushMeta(ev);renderList();Player.ui();toast('Momento excluído.','ok');
     }
   }}});
 }
@@ -4327,7 +4477,8 @@ function openCronograma(){
   {wide:true,onMount:(md,close)=>{
     const sync=()=>$$('#cron input',md).forEach(i=>{list[+i.dataset.i].nome=i.value});
     const draw=()=>{
-      $('#cron',md).innerHTML=list.length?list.map((m,i)=>`<li><span class="mo-n">${i+1}</span><input value="${esc(m.nome)}" data-i="${i}" aria-label="Momento ${i+1}">
+      $('#cron',md).innerHTML=list.length?list.map((m,i)=>`<li class="${m.continua&&i?'c-cont':''}"><span class="mo-n">${i+1}</span><input value="${esc(m.nome)}" data-i="${i}" aria-label="Momento ${i+1}">
+        <button type="button" class="btn sm ghost c-tgl ${m.continua&&i?'on':''}" data-c="cont" data-i="${i}" ${i?'':'disabled'} title="Usar a mesma música do momento anterior, sem parar" aria-pressed="${!!(m.continua&&i)}">${icon('next')}<span>Mesma música</span></button>
         <button type="button" class="btn icon ghost sm" data-c="up" data-i="${i}" aria-label="Subir" ${i?'':'disabled'}>${icon('up')}</button>
         <button type="button" class="btn icon ghost sm" data-c="down" data-i="${i}" aria-label="Descer" ${i<list.length-1?'':'disabled'}>${icon('down')}</button>
         <button type="button" class="btn icon ghost sm danger" data-c="del" data-i="${i}" aria-label="Remover">${icon('trash')}</button></li>`).join('')
@@ -4341,6 +4492,7 @@ function openCronograma(){
       const b=e.target.closest('[data-c]');
       if(b){sync();const i=+b.dataset.i;
         if(b.dataset.c==='del')list.splice(i,1);
+        else if(b.dataset.c==='cont'){if(list[i].continua)delete list[i].continua;else list[i].continua=true}
         else{const j=i+(b.dataset.c==='up'?-1:1);if(j>=0&&j<list.length)[list[i],list[j]]=[list[j],list[i]]}
         draw();return}
       const s=e.target.closest('[data-sg]');
@@ -4348,12 +4500,14 @@ function openCronograma(){
     });
     $('#cronAdd',md).onsubmit=e=>{e.preventDefault();sync();const v=e.target.elements.n.value.trim();if(!v)return;list.push({id:uid(),nome:v});e.target.reset();draw()};
     $('#cronSave',md).onclick=async()=>{
-      sync();list=list.filter(m=>m.nome.trim()).map(m=>({id:m.id,nome:m.nome.trim()}));
+      sync();list=list.filter(m=>m.nome.trim()).map(m=>({...m,nome:m.nome.trim()}));
+      /* mantém remix e continuação; o 1º momento e momentos com música própria não continuam a anterior */
+      let deslig=0;list.forEach((m,i)=>{if(m.continua&&(!i||state.musicas.some(x=>x.momentoId===m.id))){delete m.continua;delete m.aPartir;delete m.aPartirId;if(i)deslig++}});
       const ids=new Set(list.map(m=>m.id));
       const orf=state.musicas.filter(m=>m.momentoId&&!ids.has(m.momentoId)).length;
       ev.momentos=list;await saveEvento(ev);await pushMeta(ev,true);
       close();renderList();Player.ui();
-      toast('Cronograma salvo.'+(orf?` ${orf} música(s) ficaram “sem momento” — edite para reposicionar.`:''),orf?'warn':'ok',orf?6000:3800);
+      toast('Cronograma salvo.'+(orf?` ${orf} música(s) ficaram “sem momento” — edite para reposicionar.`:'')+(deslig?` ${deslig} momento(s) com música própria não podem usar a “mesma música” do anterior.`:''),orf||deslig?'warn':'ok',orf||deslig?6500:3800);
     };
   }});
 }
@@ -4537,7 +4691,7 @@ async function deleteSong(m){
   const viaLink=m.origem==='link'&&ev.gistId&&state.token;
   const r=await confirmDialog(`A música <b>${esc(m.titulo)}</b> (${esc(isCer()?cueOf(m):m.turma)}) será removida deste evento.${isCer()?' O momento continua no cronograma.':''}`,{title:'Excluir música',ok:'Excluir',danger:true,check:viaLink?{label:'Apagar também o arquivo enviado no GitHub',checked:true}:null});
   if(!(viaLink?r.ok:r))return;
-  if(Player.cur?.id===m.id){Player.pauseAll();Player.freeParts();Player.a.removeAttribute('src');Player.cur=null;Player.mt=null}
+  if(Player.cur?.id===m.id){Player.pauseAll();Remix.reset();Player.freeParts();Player.a.removeAttribute('src');Player.cur=null;Player.mt=null}
   await removeLocal(m);
   await renumber();renderList();Player.ui();toast('Música excluída.','ok');
   if(viaLink&&r.checked){
@@ -4549,13 +4703,16 @@ async function deleteSong(m){
   }
 }
 
-function openSongForm(m=null,momentoId=null){
+function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
   const isNew=!m,cer=isCer(),ev=state.evento;
   const selMom=(m?.momentoId)||momentoId||'';
-  let af=null,mv=null;
+  let af=null,mv=null,salvo=false;
   openModal(`${modalHead(isNew?'Adicionar música':'Editar música',isNew?'Para músicas que chegaram por outro meio (WhatsApp, pen drive…).':'Ajuste os dados, o trecho (início/fim) ou troque o arquivo.')}
     <form id="sf" class="stack">
-      ${cer?`<label class="field"><span>Momento *</span><select name="momento">${(ev.momentos||[]).map(mo=>`<option value="${mo.id}" ${selMom===mo.id?'selected':''}>${esc(mo.nome)}</option>`).join('')}<option value="" ${selMom&&ev.momentos.some(x=>x.id===selMom)?'':'selected'}>— sem momento —</option></select></label>`
+      ${cer?`<label class="field"><span>Momento *</span><select name="momento">${(ev.momentos||[]).map(mo=>`<option value="${mo.id}" ${selMom===mo.id?'selected':''}>${esc(mo.nome)}</option>`).join('')}<option value="" ${selMom&&ev.momentos.some(x=>x.id===selMom)?'':'selected'}>— sem momento —</option></select></label>
+        ${isNew?`<div class="field sf-modo" id="sfModo" hidden><span>Este momento já tem música</span>
+          <div class="seg sf-seg"><label><input type="radio" name="modo" value="substituir" ${modo!=='junto'?'checked':''}><span>${icon('refresh')}Trocar pela nova</span></label><label><input type="radio" name="modo" value="junto" ${modo==='junto'?'checked':''}><span>${icon('plus')}Tocar junto (remix / sequência)</span></label></div>
+          <small class="hint" id="sfModoTxt"></small></div>`:''}`
         :`<div class="grid2">
           <label class="field"><span>Professora *</span><input name="professora" value="${esc(m?.professora)}"></label>
           <label class="field"><span>Turma *</span><input name="turma" value="${esc(m?.turma)}"></label></div>`}
@@ -4569,7 +4726,12 @@ function openSongForm(m=null,momentoId=null){
       <p class="err" id="sfErr" hidden></p>
       <div class="modal-f"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" type="submit">${icon('check')}${isNew?'Adicionar':'Salvar'}</button></div>
     </form>`,
-  {wide:true,onClose:()=>af?.destroy(),onMount:(md,close)=>{
+  {wide:true,onClose:()=>{af?.destroy();if(salvo&&depois)setTimeout(depois,220)},onMount:(md,close)=>{
+    /* adicionar num momento que já tem música: trocar a atual ou tocar junto */
+    const modoBox=$('#sfModo',md),selM=$('[name=momento]',md);
+    const doMom=()=>{if(!modoBox)return;const ms=state.musicas.filter(x=>x.momentoId===selM.value);modoBox.hidden=!ms.length;
+      $('#sfModoTxt',md).textContent=ms.length?`Agora: ${ms.map(x=>x.titulo).join(', ')}. “Trocar” remove ${ms.length>1?'essas músicas':'essa música'} do momento.`:''};
+    if(selM){selM.addEventListener('change',doMom);doMom()}
     af=audioField($('#sfAudio',md),{
       atual:!isNew&&ehLink(m)?{link:m.link}:!isNew&&hasAudio(m)?{nome:m.nomeArquivo||'Arquivo atual',tamanho:m.tamanho}:null,
       manterTrecho:!isNew&&!!m.link,
@@ -4600,7 +4762,14 @@ function openSongForm(m=null,momentoId=null){
       try{
         const x=m||{id:uid(),eventoId:ev.id,origem:'manual',recebidoEm:new Date().toISOString(),ordem:state.musicas.reduce((a,y)=>Math.max(a,y.ordem||0),0)+1,status:'pronta',duracao:0};
         Object.assign(x,{titulo:v('titulo'),artista:v('artista'),obs:v('obs')});
-        if(cer){x.momentoId=v('momento');x.momentoNome=(ev.momentos||[]).find(mo=>mo.id===x.momentoId)?.nome||'';}
+        let trocar=[];
+        if(cer){
+          x.momentoId=v('momento');const moX=(ev.momentos||[]).find(mo=>mo.id===x.momentoId);x.momentoNome=moX?.nome||'';
+          if(isNew&&modoBox&&!modoBox.hidden&&f.elements.modo?.value==='substituir')trocar=state.musicas.filter(y=>y.momentoId===x.momentoId);
+          /* música própria: o momento deixa de continuar a música anterior */
+          if(moX?.continua){delete moX.continua;delete moX.aPartir;delete moX.aPartirId;await saveEvento(ev);pushMeta(ev);toast(`<b>${esc(moX.nome)}</b> agora tem música própria (deixou de continuar a anterior).`,'info',5000)}
+          if(trocar.length)x.ordem=Math.min(...trocar.map(y=>y.ordem||0));
+        }
         else{x.professora=v('professora');x.turma=v('turma')}
         const tv=af.values();if(tv)Object.assign(x,tv);
         if(af.file){
@@ -4622,8 +4791,12 @@ function openSongForm(m=null,momentoId=null){
           for(const p of PARTS){if(fs[p])await DB.put('audios',new Blob([fs[p]],{type:fs[p].type||mimeOf(fs[p])}),partKey(x.id,p));else if(!mv.kept(p))await DB.del('audios',partKey(x.id,p))}
         }else if(af.file&&!x.video){x.montagem=null;for(const p of PARTS)await DB.del('audios',partKey(x.id,p))}
         await saveMusica(x);
-        if(Player.cur?.id===x.id){if(Player.playing)Player.cur=x;else await Player.load(x,false)}
-        close();renderList();Player.ui();toast(isNew?'Música adicionada.':'Alterações salvas.','ok');
+        /* “trocar pela nova”: as músicas antigas do momento saem */
+        for(const y of trocar){if(Player.cur?.id===y.id){if(Player.playing)continue;Player.pauseAll();Player.freeParts();Player.cur=null;Player.mt=null}await removeLocal(y)}
+        if(trocar.length)await renumber();
+        if(Player.cur?.id===x.id){if(Player.playing){Player.cur=x;if(af.file||af.link)toast('A música está tocando: o arquivo novo entra quando ela for carregada de novo.','info',6000)}else await Player.load(x,false)}
+        else if(Player.cur&&!Remix.ativo)Remix.aoCarregar(Player.cur);
+        salvo=true;close();renderList();Player.ui();toast(isNew?(trocar.length?'Música trocada.':'Música adicionada.'):'Alterações salvas.','ok');
 
         if(ev.gistId&&state.token)subirManual(x);
       }catch(x){fail(x.message);btn.disabled=false}
@@ -4638,7 +4811,7 @@ async function selectEvent(id){
   if(state.evento?.id!==id)Avulsas.evId=null;
   if(DJ.decks.length&&state.evento?.id!==id){DJ.mixing=null;DJ.decks.forEach(d=>d.unload());if(DJ.aberto)DJ.fechar();const el=$('#dj');el.dataset.ok='';el.innerHTML='';el.hidden=true;el.classList.remove('dj-min');renderDjPill()}
   $('#admin').classList.toggle('sem-evento',!state.eventos.some(e=>e.id===id));
-  Player.a.pause();Player.cur=null;
+  Remix.reset();Player.a.pause();Player.cur=null;Player.momId=null;
   state.evento=state.eventos.find(e=>e.id===id)||null;
   if(state.evento)DB.setCfg('ultimoEvento',state.evento.id);
   state.busca='';state.filtro='todas';
@@ -5236,7 +5409,7 @@ async function gerarFichaPDF({ev,grupos,nomeArquivo,fotoBlob=null}){
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60,60,60);doc.text(L,M+4,y+8);
     y+=h+4;doc.setFontSize(10);
   }
-  const totM=grupos.reduce((a,g)=>a+g.musicas.length,0),semM=grupos.filter(g=>!g.musicas.length).length;
+  const totM=grupos.reduce((a,g)=>a+g.musicas.length,0),semM=grupos.filter(g=>!g.musicas.length&&!g.continua).length;
   doc.setFontSize(9);doc.setTextColor(...corTxt);
   doc.text(pdfTxt(cer?`${grupos.length} momentos  •  ${totM} música(s)${semM?`  •  ${semM} momento(s) ainda sem música`:''}`:`${totM} apresentação(ões)`),M,y);
   y+=4;
@@ -5247,11 +5420,12 @@ async function gerarFichaPDF({ev,grupos,nomeArquivo,fotoBlob=null}){
     ms.forEach((m,i)=>{
       const row=[];
       if(i===0){row.push({content:String(g.n).padStart(2,'0'),rowSpan:ms.length});row.push({content:pdfTxt(g.titulo),rowSpan:ms.length})}
+      if(!m&&g.continua){row.push({content:pdfTxt('(continua a música do momento anterior, sem parar)'),styles:{textColor:[90,90,100],fontStyle:'italic'}},'','','');body.push(row);return}
       if(!m){row.push({content:'— aguardando música —',styles:{textColor:[150,150,150],fontStyle:'italic'}},'','','');body.push(row);return}
       const fonte=m.link?`Link: ${m.link.nome}`+(m.link.url?`\n${m.link.url.length>60?m.link.url.slice(0,60)+'…':m.link.url}`:''):(m.video?'Vídeo (arquivo)':'Arquivo');
       row.push({content:pdfTxt(`${m.titulo||'Sem título'}${m.artista?'\n'+m.artista:''}`),_sub:pdfTxt(fonte)});
       row.push(pdfTxt(fmtTrecho(m)));
-      row.push(pdfTxt([m.obs,descMontagem(m.montagem),cer&&m.enviadoPor?`Enviado por ${m.enviadoPor}`:''].filter(Boolean).join('\n')));
+      row.push(pdfTxt([m.obs,descMontagem(m.montagem),g.remix&&i<ms.length-1?'Remix: emenda na próxima (BPM sincronizado)':'',cer&&m.enviadoPor?`Enviado por ${m.enviadoPor}`:''].filter(Boolean).join('\n')));
       row.push('');
       body.push(row);
     });
@@ -5272,7 +5446,7 @@ async function gerarFichaPDF({ev,grupos,nomeArquivo,fotoBlob=null}){
         const L=d.cell._subL;doc.setFont('helvetica','normal');doc.setFontSize(7.2);doc.setTextColor(125,125,135);
         doc.text(L,d.cell.x+2.4,d.cell.y+d.cell.height-2.6-L.length*2.9+2.3,{lineHeightFactor:1.15});
       }
-      if(d.section==='body'&&d.column.index===5&&d.row.raw[2]&&d.row.raw[2].content!=='— aguardando música —'){
+      if(d.section==='body'&&d.column.index===5&&d.row.raw[2]&&d.row.raw[2].content!=='— aguardando música —'&&!String(d.row.raw[2].content||'').includes('continua a m')){
         const s=4.2;doc.setDrawColor(120,120,130);doc.setLineWidth(.35);doc.roundedRect(d.cell.x+(d.cell.width-s)/2,d.cell.y+(d.cell.height-s)/2,s,s,.6,.6);
       }
     }
@@ -5348,7 +5522,7 @@ async function baixarPastaMusicas(ev=state.evento){
   /* monta as pastas: um momento = uma subpasta */
   let grupos;
   if(cer){
-    grupos=(ev.momentos||[]).map((mo,i)=>({n:i+1,nome:mo.nome,musicas:mus.filter(m=>m.momentoId===mo.id)}));
+    grupos=(ev.momentos||[]).map((mo,i)=>({n:i+1,nome:mo.nome,continua:!!(mo.continua&&i),musicas:mus.filter(m=>m.momentoId===mo.id)}));
     const orf=mus.filter(m=>!(ev.momentos||[]).some(mo=>mo.id===m.momentoId));
     if(orf.length)grupos.push({n:grupos.length+1,nome:'Sem momento definido',musicas:orf});
   }else grupos=[{n:1,nome:'',musicas:mus}];
@@ -5359,7 +5533,7 @@ async function baixarPastaMusicas(ev=state.evento){
     else if(m.link)links.push({g,m});
     else faltam.push({g,m});
   }
-  const vazios=cer?grupos.filter(g=>!g.musicas.length):[];
+  const vazios=cer?grupos.filter(g=>!g.musicas.length&&!g.continua):[];
   if(!mus.length)return toast('Este evento ainda não tem músicas para baixar.','warn');
   let cancel=false,rodando=false;
   const lista=(arr,f)=>`<ul style="margin:8px 0 0;padding-left:18px;font-size:.9rem">${arr.map(f).join('')}</ul>`;
@@ -5427,7 +5601,7 @@ async function fichaDoEvento(ev=state.evento){
   const mus=state.evento?.id===ev.id?sorted():[...(await DB.byIndex('musicas','eventoId',ev.id))].sort((a,b)=>a.ordem-b.ordem);
   let grupos;
   if(tipoDe(ev).cer){
-    grupos=(ev.momentos||[]).map((mo,i)=>({n:i+1,titulo:mo.nome,musicas:mus.filter(m=>m.momentoId===mo.id)}));
+    grupos=(ev.momentos||[]).map((mo,i)=>({n:i+1,titulo:mo.nome,continua:!!(mo.continua&&i),remix:!!mo.mix?.on,musicas:mus.filter(m=>m.momentoId===mo.id)}));
     const orf=mus.filter(m=>!(ev.momentos||[]).some(mo=>mo.id===m.momentoId));
     if(orf.length)grupos.push({n:grupos.length+1,titulo:'Sem momento definido',musicas:orf});
   }else grupos=mus.map((m,i)=>({n:i+1,titulo:[m.turma,m.professora&&('Prof. '+m.professora)].filter(Boolean).join('\n')||'—',musicas:[m]}));
@@ -6144,7 +6318,7 @@ async function initCli(P){
     const m=C.ev||C.meta||{};
     const ev={nome:m.nome||P.e,tipo:m.tipo||P.k||'cerimonial',data:m.data||P.d||'',hora:m.hora||'',local:m.local||'',endereco:m.endereco||'',obsEvento:m.obsEvento||'',homenageados:m.homenageados||'',cliente:m.cliente||null};
     const fotoBlob=m.foto?await obterFoto(m.foto,P.t):null;
-    const grupos=C.momentos.map((mo,i)=>({n:i+1,titulo:mo.nome,musicas:C.porMom.get(mo.id)||[]}));
+    const grupos=C.momentos.map((mo,i)=>({n:i+1,titulo:mo.nome,continua:!!(mo.continua&&i),musicas:C.porMom.get(mo.id)||[]}));
     try{await gerarFichaPDF({ev,grupos,fotoBlob})}catch(e){toast('Não foi possível gerar o PDF: '+esc(e.message),'err',7000)}
   };
   $('#cAdd').onclick=()=>{
@@ -6166,7 +6340,7 @@ async function initCli(P){
       E.nome=E.nome||P.e;E.tipo=E.tipo||P.k||'cerimonial';E.data=E.data??P.d??'';
       C.ev=E;
       setHero(E.nome,E.data,E.tipo);renderDados();mostrarFoto();renderPrazoBanner(E);
-      const moms=(meta.momentos||[]).map(m=>({id:m.id,nome:m.nome}));
+      const moms=(meta.momentos||[]).map(m=>({id:m.id,nome:m.nome,continua:!!m.continua}));
       const subs=[];
       for(const[n,f]of Object.entries(files)){if(!n.startsWith('sub_'))continue;try{subs.push(JSON.parse(await readGistFile(f)))}catch{}}
       subs.sort((a,b)=>String(a.enviadoEm).localeCompare(String(b.enviadoEm)));
@@ -6200,11 +6374,14 @@ async function initCli(P){
   }
   const podeOuvir=it=>(it.link&&linkTocavel(it.link))||!!it.audioGistId;
   function render(){
-    const tot=C.momentos.length,done=C.momentos.filter(m=>(C.porMom.get(m.id)||[]).length).length;
+    const tot=C.momentos.length,done=C.momentos.filter((m,i)=>(C.porMom.get(m.id)||[]).length||(m.continua&&i)).length;
     $('#cProgTxt').textContent=tot?`${done} de ${tot} momentos com música`:'Nenhum momento no cronograma ainda';
     $('#cProgBar').style.width=(tot?done/tot*100:0)+'%';
     $('#cList').innerHTML=tot?C.momentos.map((mo,i)=>{
-      const its=C.porMom.get(mo.id)||[];
+      const its=C.porMom.get(mo.id)||[],cont=!!mo.continua&&i>0&&!its.length;
+      if(cont)return`<li class="ci2 ok">
+        <div class="ci2-h"><span class="ci-n">${icon('check')}</span><strong>${esc(mo.nome)}</strong><button class="btn icon ghost sm danger ci2-del" data-delmo="${i}" title="Excluir este momento" aria-label="Excluir o momento ${esc(mo.nome)}">${icon('trash')}</button><small>Continua a música do momento anterior, sem parar</small></div>
+        <button class="btn ghost sm ci2-more" data-ci="${i}">${icon('plus')}Prefiro uma música própria para este momento</button></li>`;
       return`<li class="ci2 ${its.length?'ok':''}">
         <div class="ci2-h"><span class="ci-n">${its.length?icon('check'):i+1}</span><strong>${esc(mo.nome)}</strong><button class="btn icon ghost sm danger ci2-del" data-delmo="${i}" title="Excluir este momento" aria-label="Excluir o momento ${esc(mo.nome)}">${icon('trash')}</button>${its.length?'':'<small>Ainda sem música</small>'}</div>
         ${its.length?`<div class="ci2-list">${its.map(it=>`<div class="ci2-s">
@@ -6505,11 +6682,11 @@ function initTelao(){
     <div class="tv-hint">Clique aqui (ou tecle F) para tela cheia · arraste esta janela para o projetor/TV</div>`;
   const wrap=$('.vidwrap',tv),v=$('.vw-main',tv),clip=$('.vc-clip',tv);v.muted=true;clip.muted=true;
   let curId=null,url=null,pUrls={},mt=null,extM=null;
-  const sync=(el,t,playing,tol=0.35)=>{
+  const sync=(el,t,playing,tol=0.35,base=1)=>{
     const diff=el.currentTime-t;
     if(!playing){if(!el.paused)el.pause();el.playbackRate=1;if(Math.abs(diff)>Math.max(0.05,tol/4)&&el.readyState>0)el.currentTime=t;return}
     if(Math.abs(diff)>tol)el.currentTime=t+0.04;
-    else el.playbackRate=Math.abs(diff)<0.04?1:(diff>0?0.96:1.04);
+    else el.playbackRate=base*(Math.abs(diff)<0.04?1:(diff>0?0.96:1.04));
     if(el.paused)el.play().catch(()=>{});
   };
   const fs=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(tv.requestFullscreen||tv.webkitRequestFullscreen)?.call(tv)};
@@ -6550,7 +6727,7 @@ function initTelao(){
       v.style.opacity=d.op;if(extM)extM.style.opacity=d.op;
       if(extM)return sync(extM,d.time,d.playing&&!d.brand&&!stale,0.6);
       if(!url)return;
-      sync(v,d.time,d.playing&&!d.brand&&!stale);
+      sync(v,d.time,d.playing&&!d.brand&&!stale,0.35,d.rate||1);
     }
   });
   window.addEventListener('beforeunload',()=>{if(url)URL.revokeObjectURL(url)});
@@ -7863,6 +8040,509 @@ const MixPro={
   for(const D of['A','B']){MIDI_CMDS.push({id:D+'.sync',deck:D,label:'SYNC (casar BPM e batidas)',tipo:'btn'});MIDI_TIPO[D+'.sync']='btn'}
   MIDI_CMDS.push({id:'g.pro',deck:null,label:'Mix PRO liga/desliga',tipo:'btn'});MIDI_TIPO['g.pro']='btn';
   const ex=MIDI.exec;MIDI.exec=function(m,v){const[D,a]=m.cmd.split('.');if(a==='sync'){if(v)MixPro.sync(D==='A'?DJ.A:DJ.B);return}if(m.cmd==='g.pro'){if(v)$('#djPro')?.click();return}return ex.call(this,m,v)};
+}
+
+/* =========================================================
+   CRONOGRAMA: MESMA MÚSICA EM VÁRIOS MOMENTOS + REMIX DO MOMENTO
+   • Momento que "continua a música anterior": o som não para. Só muda o
+     nome do momento (no painel, no modo palco e no telão), pelo botão ▶▶
+     ou sozinho, num ponto marcado da música.
+   • Momento com várias músicas em "remix": elas tocam emendadas, com o BPM
+     casado (sem mudar o tom), batidas e compassos alinhados e a passagem
+     escolhida pelo BPM e pelo tom (troca de graves, filtro, eco, corte…).
+   ========================================================= */
+const momPorId=id=>(state.evento?.momentos||[]).find(x=>x.id===id);
+const clamp01=x=>Math.max(0,Math.min(1,x));
+
+const Cadeia={
+  moms(){return state.evento?.momentos||[]},
+  /* o momento seguinte ao que está no ar, quando ele continua a mesma música */
+  seguinte(){
+    if(!isCer()||!Player.cur)return null;
+    const l=this.moms(),i=l.findIndex(x=>x.id===(Player.momId||Player.cur.momentoId));
+    const n=i>=0?l[i+1]:null;
+    return n&&n.continua&&!state.musicas.some(m=>m.momentoId===n.id)?n:null;
+  },
+  avancar(mo,{auto=false}={}){
+    Player.momId=mo.id;Player.ui();renderList();Telao.sendState();
+    toast(`${auto?'':'▶▶ '}<b>${esc(mo.nome)}</b> · a música continua tocando.`,'info',3500);
+  },
+  voltar(){
+    const l=this.moms(),i=l.findIndex(x=>x.id===Player.momId);if(i<1)return;
+    Player.momId=l[i-1].continua||l[i-1].id===Player.cur?.momentoId?l[i-1].id:Player.cur?.momentoId||null;
+    Player.ui();renderList();
+  },
+  /* troca o nome do momento sozinha no ponto marcado da música */
+  tick(t){
+    const n=this.seguinte();if(!n||!(n.aPartir>0))return;
+    if(n.aPartirId&&n.aPartirId!==Player.cur?.id)return;
+    if(t>=n.aPartir&&t<n.aPartir+4)this.avancar(n,{auto:true});
+  },
+  /* momento que tem a música que um momento encadeado continua */
+  origem(mid){const l=this.moms();let i=l.findIndex(x=>x.id===mid);while(i>0&&l[i].continua)i--;return i>=0?l[i]:null}
+};
+
+/* ---------- vozes de áudio: filtro, EQ de graves/agudos, volume e eco ---------- */
+function mkVoz(ctx,el,dest){
+  const src=ctx.createMediaElementSource(el);
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=10;hp.Q.value=.75;
+  const lo=ctx.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=200;lo.gain.value=0;
+  const hi=ctx.createBiquadFilter();hi.type='highshelf';hi.frequency.value=3500;hi.gain.value=0;
+  const g=ctx.createGain();
+  src.connect(hp);hp.connect(lo);lo.connect(hi);hi.connect(g);g.connect(dest);
+  return{el,ctx,dest,hp,lo,hi,g,eco:null};
+}
+const vozSimples=el=>({el,ctx:null,g:null});
+const Voz={
+  g(v,x){x=Math.max(0,Math.min(1,x));if(v.g&&v.ctx){try{v.g.gain.setTargetAtTime(x,v.ctx.currentTime,.012);return}catch{}}try{v.el.volume=x}catch{}},
+  lo(v,db){if(v.lo)try{v.lo.gain.setTargetAtTime(db,v.ctx.currentTime,.015)}catch{}},
+  hi(v,db){if(v.hi)try{v.hi.gain.setTargetAtTime(db,v.ctx.currentTime,.015)}catch{}},
+  hp(v,hz){if(v.hp)try{v.hp.frequency.setTargetAtTime(hz,v.ctx.currentTime,.02)}catch{}},
+  eco(v,on,delay){
+    if(!v?.ctx)return;const ctx=v.ctx;
+    if(!v.eco){if(!on)return;const s=ctx.createGain(),dl=ctx.createDelay(2.5),fb=ctx.createGain(),hp=ctx.createBiquadFilter(),wet=ctx.createGain();
+      s.gain.value=0;fb.gain.value=.5;hp.type='highpass';hp.frequency.value=350;wet.gain.value=.8;
+      v.hi.connect(s);s.connect(dl);dl.connect(hp);hp.connect(fb);fb.connect(dl);hp.connect(wet);wet.connect(v.dest);v.eco={s,dl,fb,wet}}
+    const e=v.eco,t=ctx.currentTime;if(delay)e.dl.delayTime.setValueAtTime(Math.min(2.4,delay),t);
+    e.wet.gain.setValueAtTime(.8*Math.max(.05,state.volume),t);e.s.gain.setTargetAtTime(on?.8:0,t,.01);
+  },
+  neutra(v){if(!v||!v.ctx)return;try{const t=v.ctx.currentTime;v.lo.gain.setValueAtTime(0,t);v.hi.gain.setValueAtTime(0,t);v.hp.frequency.setValueAtTime(10,t)}catch{}if(v.eco)this.eco(v,false)}
+};
+
+/* ---------- configuração do remix de um momento ---------- */
+const REMIX_DEF={on:false,estilo:'auto',tempos:16,sync:true,voltar:true,silencio:true,limite:8,segs:6,t:{}};
+const REMIX_ESTILOS=[['auto','Automático (pelo BPM e pelo tom)'],['bass','Troca de graves (longa)'],['suave','Mixagem suave'],['filtro','Filtro + entrada no compasso'],['eco','Eco + corte no compasso'],['corte','Corte seco no compasso'],['xfade','Só volume (sem casar batidas)']];
+const ESTILO_TXT={bass:'troca de graves',suave:'mixagem suave',filtro:'filtro + entrada no compasso',eco:'eco + corte no compasso',corte:'corte seco no compasso',xfade:'passagem por volume'};
+const cfgRemix=mo=>({...REMIX_DEF,...(mo?.mix||{}),t:{...(mo?.mix?.t||{})}});
+
+/* Planeja a passagem de A para B.
+   A: {m, an, ini, end, t (posição atual), rate}   B: {m, an, ini, end}
+   Todos os tempos em segundos da própria música. */
+function planoRemix(A,B,c){
+  const o={...REMIX_DEF,...c,...(c.t?.[A.m.id]||{})};
+  const aA=A.an&&A.an.conf>=.08?A.an:null,aB=B.an&&B.an.conf>=.08?B.an:null;
+  const rA=A.rate||1;
+  let endA=A.end;if(aA&&o.silencio)endA=Math.min(endA,Math.max(A.ini+4,aA.outro+.3));
+  let iniB=B.ini||0;if(aB&&o.silencio)iniB=Math.max(iniB,aB.intro-.05);
+  const P={pedido:o.estilo,estilo:o.estilo,tempos:+o.tempos||16,sync:false,r:1,mult:1,rB:1,aA,aB,rA,endA,tons:true,pre:0};
+  const lead=A.t+(o.agora?.6:1.2)*rA; /* a passagem nunca começa antes disso */
+  if(!aA||!aB||o.estilo==='xfade'){
+    const L=Math.max(1,o.agora?Math.min(4,+o.segs||6):+o.segs||6)*rA;
+    P.estilo='xfade';P.semAnalise=!aA||!aB;P.over=true;
+    P.S=o.agora?A.t+.35*rA:Math.max(lead,endA-L);P.E=Math.min(Math.max(endA,P.S+.5),P.S+L);P.P0=iniB;
+    return P;
+  }
+  const perA=60/aA.bpm,perB=60/aB.bpm;P.perA=perA;P.perB=perB;
+  /* BPM: escolhe entre tempo normal, dobro e metade o ajuste menor */
+  const alvo=aA.bpm*rA;let best=null;
+  for(const m of[1,2,.5]){const r=alvo/(aB.bpm*m);if(!best||Math.abs(r-1)<Math.abs(best.r-1))best={r,m}}
+  P.mult=best.m;P.r=best.r;P.sync=!!o.sync&&Math.abs(best.r-1)*100<=o.limite;
+  P.tons=tonsCombinam(aA,aB);
+  if(P.estilo==='auto'){P.estilo=P.sync?(P.tons?'bass':'suave'):'eco';if(P.estilo!=='bass')P.tempos=Math.min(P.tempos,8)}
+  if(!P.sync&&(P.estilo==='bass'||P.estilo==='suave'))P.tempos=Math.min(P.tempos,8);
+  P.rB=P.sync?P.r:1;
+  P.over=P.estilo==='bass'||P.estilo==='suave';
+  if(o.agora)P.tempos=Math.min(P.tempos,P.over?8:4); /* ▶▶: passagem mais curta */
+  const bar=t=>aA.down+Math.floor((t-aA.down)/(4*perA)+1e-6)*4*perA;
+  const proxBar=t=>aA.down+Math.ceil((t-aA.down)/(4*perA)-1e-6)*4*perA;
+  /* início de frase musical: blocos de 16 tempos; se ficar longe, 8; senão o compasso */
+  const frase=t=>{for(const[g,tol]of[[16,8],[8,4]]){const p=g*perA,x=aA.down+Math.floor((t-aA.down)/p+1e-6)*p;if(t-x<=tol*perA)return x}return bar(t)};
+  const encaixa=()=>{const L=P.tempos*perA;if(P.over){P.S=frase(endA-L);P.E=P.S+L}else{P.E=frase(endA-.05);P.S=P.estilo==='corte'?P.E:P.E-L}};
+  if(o.agora){
+    const L=P.tempos*perA;
+    if(P.over){P.S=proxBar(lead);P.E=P.S+L}else{P.E=proxBar(lead+(P.estilo==='corte'?0:L));P.S=P.estilo==='corte'?P.E:P.E-L}
+  }else{
+    encaixa();
+    while(P.S<lead&&P.tempos>4){P.tempos/=2;encaixa()}
+    if(P.S<lead){const L=P.tempos*perA;if(P.over){P.S=proxBar(lead);P.E=P.S+L}else{P.E=proxBar(lead+(P.estilo==='corte'?0:L));P.S=P.estilo==='corte'?P.E:P.E-L}}
+  }
+  /* corte depois do fim da música que sai (pulo para o finzinho): corta no próximo compasso ou passa por volume */
+  if(!P.over&&P.E>A.end-.02){
+    P.estilo='corte';P.E=P.S=proxBar(lead);
+    if(P.E>A.end-.02){P.estilo='xfade';P.over=true;P.S=A.t+.3*rA;P.E=Math.max(P.S+.5,Math.min(A.end,P.S+3*rA));P.P0=iniB;P.pre=0;P.rB=1;P.sync=false;return P}
+  }
+  /* entrada de B: 1º tempo do compasso, a partir do início marcado */
+  const barB=4*perB;
+  P.P0=aB.down+Math.ceil((iniB-aB.down)/barB-1e-6)*barB;if(P.P0<0)P.P0+=barB;
+  if(B.end&&P.P0>=B.end-2)P.P0=iniB;
+  P.pre=Math.min(P.P0,barB); /* B começa um compasso antes, em silêncio, para travar a batida */
+  return P;
+}
+function resumoPlano(pl){
+  if(!pl)return'';
+  if(pl.estilo==='xfade')return pl.semAnalise?'passagem por volume (sem análise de batida)':'passagem por volume';
+  const a=pl.aA,b=pl.aB,aj=(pl.r-1)*100;
+  return`${(a.bpm*pl.rA).toFixed(0)} → ${b.bpm.toFixed(0)} BPM${pl.mult!==1?(pl.mult>1?' (meio tempo)':' (tempo dobrado)'):''}${pl.sync?` · ajuste ${aj>=0?'+':''}${aj.toFixed(1).replace('.',',')}%`:' · BPM diferentes, sem casar'} · ${camelot(a)||'?'} → ${camelot(b)||'?'}${pl.tons?'':' (tons diferentes)'} · ${ESTILO_TXT[pl.estilo]}${pl.estilo==='corte'?'':` · ${pl.tempos} tempos`}`;
+}
+
+/* ---------- a passagem em si (usada pelo player e pela prévia) ---------- */
+class Passagem{
+  constructor({va,vb,A,B,P,vol,visual=null}){
+    Object.assign(this,{va,vb,A,B,P,vol,visual});
+    this.iniciado=false;this.tA=null;this.last=performance.now()/1000;this.lockT=0;this.kA=1;this.kB=0;this.eco=false;this.cortou=false;this.fim=false;this.aoFim=null;
+  }
+  get Saud(){return this.P.over?this.P.S:this.P.E}
+  terminar(){
+    if(this.fim)return true;
+    Voz.g(this.va,0);Voz.g(this.vb,this.vol());Voz.neutra(this.vb);this.kA=0;this.kB=1;
+    if(this.visual)this.visual(0,1);
+    this.aoFim&&this.aoFim();return true;
+  }
+  passo(){
+    if(this.fim)return true;
+    const P=this.P,A=this.va.el,B=this.vb.el,now=performance.now()/1000;
+    /* relógio de A; se A já acabou (fim do arquivo ou ponto final marcado), segue pelo tempo real */
+    let tA;
+    if(!A.paused&&!A.ended){tA=A.currentTime;if(this.A.end&&tA>=this.A.end-.01)A.pause()}
+    else tA=(this.tA??A.currentTime)+(now-this.last)*P.rA;
+    this.tA=tA;this.last=now;
+    const Saud=this.Saud,vol=this.vol();
+    /* 1) dá a partida em B, em silêncio, um compasso antes do ponto de entrada */
+    if(!this.iniciado&&tA>=Saud-(P.pre/P.rB)*P.rA-.25*P.rA){
+      this.iniciado=true;
+      let pos=P.P0-(Saud-tA)/P.rA*P.rB,atraso=0;if(pos<0){atraso=-pos/P.rB;pos=0}
+      B.playbackRate=P.rB;Voz.g(this.vb,0);
+      try{B.currentTime=pos}catch{}
+      const go=()=>{if(!this.fim)B.play().catch(()=>{})};
+      if(atraso>0)setTimeout(go,atraso*1000);else go();
+    }
+    /* 2) mantém B na grade de A: antes de ficar audível, corrige pulando; depois, ajustando o andamento */
+    const tB=B.currentTime;
+    if(this.iniciado&&!B.paused){
+      const alvoB=P.P0+(tA-Saud)/P.rA*P.rB;
+      if(tA<Saud-.05&&alvoB>=0&&now-this.lockT>.3&&Math.abs(tB-alvoB)>.03){this.lockT=now;try{B.currentTime=alvoB+.01}catch{}}
+      else if(P.sync&&now-this.lockT>.15){
+        const fA=(tA-P.aA.down)/P.perA,fB=(tB-P.aB.down)/(P.perB/P.mult);
+        const err=((fB-fA)%1+1.5)%1-.5;this.err=err;
+        B.playbackRate=P.rB*(1+Math.max(-.04,Math.min(.04,-err*.35)));
+      }
+    }
+    /* 3) volumes, EQ e efeitos */
+    let kA=1,kB=0;
+    if(P.estilo==='xfade'){
+      const p=clamp01((tA-P.S)/Math.max(.1,P.E-P.S));kA=Math.cos(p*Math.PI/2);kB=Math.sin(p*Math.PI/2);
+      if(p>=1)return this.terminar();
+    }else{
+      const b=(tA-P.S)/P.perA,T=P.tempos;
+      if(P.over){
+        const p=clamp01(b/T);
+        if(P.estilo==='bass'){
+          /* a nova entra sem grave até o meio; no 1º tempo do meio os graves trocam de lado em uma batida */
+          kB=p<.5?Math.sin(p*Math.PI):1;kA=p<.5?1:Math.cos((p-.5)*Math.PI);
+          const sw=clamp01(b-T/2);
+          Voz.lo(this.vb,-26*(1-sw));Voz.lo(this.va,-26*sw);
+          Voz.hi(this.vb,-6*(1-clamp01(p*2)));Voz.hi(this.va,-8*clamp01((p-.5)*2));
+        }else{
+          kB=Math.sin(p*Math.PI/2);kA=Math.cos(p*Math.PI/2);
+          Voz.lo(this.vb,-20*(1-clamp01(p/.7)));Voz.lo(this.va,-14*clamp01((p-.4)/.6));
+        }
+        if(p>=1)return this.terminar();
+      }else{
+        /* filtro / eco / corte: a que sai vai sumindo no filtro e a nova entra seca no 1º tempo (em E) */
+        if(tA<P.E){
+          const q=clamp01((tA-P.S)/Math.max(.001,P.E-P.S));
+          if(P.estilo!=='corte')Voz.hp(this.va,20*Math.pow(60,q));
+          kA=P.estilo==='corte'?1:1-.15*q;
+          if(P.estilo==='eco'&&tA>=P.E-P.perA&&!this.eco){this.eco=true;Voz.eco(this.va,true,P.perA/P.rA*.75)}
+        }else{
+          this.cortou=true;
+          if(this.eco){const v=this.va;setTimeout(()=>Voz.eco(v,false),P.perA/P.rA*900)}
+          return this.terminar();
+        }
+      }
+    }
+    Voz.g(this.va,vol*kA);Voz.g(this.vb,vol*kB);this.kA=kA;this.kB=kB;
+    if(this.visual)this.visual(kA,kB);
+    return false;
+  }
+}
+
+/* ---------- remix no player do cronograma ---------- */
+function limparEl(el){try{el.pause()}catch{}el.removeAttribute('src');try{el.load()}catch{}el.hidden=true;el.playbackRate=1;el.style.opacity='';el.style.zIndex=''}
+const Remix={
+  ativo:null,prep:null,plano:null,planoT:0,loop:null,voltaT:null,
+  /* a e b são do mesmo momento e o momento está em remix */
+  emendar(a,b){if(!a||!b||!isCer()||a.momentoId!==b.momentoId)return false;return!!momPorId(a.momentoId)?.mix?.on},
+  cfg(m){return cfgRemix(momPorId(m?.momentoId))},
+  vozNeutra(v){Voz.neutra(v)},
+  dados(m,el){
+    const an=Analise.get(m.id),d=el&&isFinite(el.duration)&&el.duration>0?el.duration:(m.duracao||0);
+    let ini=m.inicio||0;if(d)ini=Math.min(ini,Math.max(0,d-.3));
+    let end=d;if(m.fim&&m.fim>ini&&(!d||m.fim<d))end=m.fim;
+    return{m,an,ini,end};
+  },
+  /* música carregada no player: analisa e já deixa a próxima do remix pronta no 2º elemento */
+  aoCarregar(m){
+    if(this.ativo)return; /* no meio de uma passagem, a próxima é preparada quando ela terminar */
+    this.cancelarPrep();
+    const n=m&&Player.nextOf(m);if(!this.emendar(m,n))return;
+    if(!Player.ext)Analise.pedir(m.id);
+    this.preparar(n);
+  },
+  async preparar(n){
+    const P=Player;if(P.ext||temMontagem(P.cur)||temMontagem(n))return; /* com montagem ou link: emenda direta no fim */
+    const blob=await DB.get('audios',n.id);if(!blob)return;
+    if(P.nextOf(P.cur)?.id!==n.id||this.ativo)return;
+    Analise.pedir(n.id);
+    const el=P.alt,url=URL.createObjectURL(blob),prep={m:n,url,el,pronto:false};
+    this.prep=prep;
+    limparEl(el);Voz.neutra(P.voz(el));if(P.voz(el))Voz.g(P.voz(el),0);
+    el.preservesPitch=true;el.webkitPreservesPitch=true;el.src=url;
+    await new Promise(r=>{const f=()=>{el.removeEventListener('loadedmetadata',f);r()};el.addEventListener('loadedmetadata',f);setTimeout(r,8000)});
+    if(this.prep!==prep)return;
+    try{el.currentTime=Math.max(0,n.inicio||0)}catch{}
+    prep.pronto=el.readyState>0;
+    renderNextCard();
+  },
+  cancelarPrep(){
+    const p=this.prep;this.prep=null;this.plano=null;
+    if(p&&!(this.ativo&&this.ativo.B.m.id===p.m.id)){limparEl(p.el);URL.revokeObjectURL(p.url)}
+  },
+  reset(){if(this.ativo)this.abortar();this.cancelarPrep();clearTimeout(this.voltaT);this.voltaT=null},
+  planejar(t,agora=false){
+    const P=Player,pr=this.prep;if(!pr)return null;
+    const A={...this.dados(P.cur,P.el),t,rate:P.el.playbackRate||1},B=this.dados(pr.m,pr.el);
+    return planoRemix(A,B,{...this.cfg(P.cur),agora});
+  },
+  /* chamado pelo player a cada quadro: começa a passagem na hora certa */
+  verificar(t){
+    const P=Player,pr=this.prep;
+    if(!pr||!pr.pronto||P.ext||!P.cur||P.phase!=='main')return false;
+    if(P.nextOf(P.cur)?.id!==pr.m.id||!this.emendar(P.cur,pr.m)){this.cancelarPrep();return false}
+    const now=performance.now(),ini=pl=>Math.min(pl.S,(pl.over?pl.S:pl.E)-(pl.pre/pl.rB)*pl.rA);
+    /* replaneja de tempos em tempos (BPM analisado, trecho alterado…), mas trava o plano perto da hora */
+    const p0=this.plano,perto=p0&&t>=ini(p0)-3*p0.rA&&t<=ini(p0)+.3*p0.rA;
+    if(!p0||(!perto&&now-this.planoT>700)){this.plano=this.planejar(t);this.planoT=now}
+    const pl=this.plano;if(!pl)return false;
+    const T0=ini(pl);
+    if(t<T0-.5*pl.rA)return false;
+    /* passou do ponto (o operador pulou para perto do fim): passa agora, no próximo compasso */
+    this.iniciar(t>T0+.3*pl.rA?this.planejar(t,true):pl);
+    return true;
+  },
+  /* botão ▶▶ durante uma música do remix: passa para a próxima já */
+  agora(){
+    const P=Player,pr=this.prep;if(this.ativo||!pr||!pr.pronto||P.ext||P.phase!=='main')return false;
+    const pl=this.planejar(P.el.currentTime,true);if(!pl)return false;
+    this.iniciar(pl);return true;
+  },
+  iniciar(pl){
+    const P=Player,pr=this.prep;P.ensureGraph();
+    const va=P.voz(P.el)||vozSimples(P.el),vb=P.voz(pr.el)||vozSimples(pr.el);
+    clearTimeout(this.voltaT);this.voltaT=null;
+    pr.el.hidden=!pr.m.video;pr.el.style.zIndex=2;pr.el.style.opacity=pr.m.video?0:1;
+    const aVid=!!P.cur.video,bVid=!!pr.m.video;
+    const pas=new Passagem({va,vb,A:this.dados(P.cur,P.el),B:this.dados(pr.m,pr.el),P:pl,vol:()=>state.volume,
+      visual:(kA,kB)=>{if(bVid)pr.el.style.opacity=kB;else if(aVid)P.el.style.opacity=kA}});
+    pas.aoFim=()=>this.concluir();
+    this.ativo=pas;this.plano=null;
+    clearInterval(this.loop);this.loop=setInterval(()=>{try{this.ativo?.passo()}catch(e){console.error(e);this.concluir()}},15);
+    pas.passo();
+    toast(`<b>Remix</b> · ${esc(resumoPlano(pl))}`,'info',5500);
+    P.ui();
+  },
+  /* fim da passagem: a música que entrou passa a ser a do player */
+  concluir(){
+    const pas=this.ativo;if(!pas)return;
+    clearInterval(this.loop);this.loop=null;this.ativo=null;pas.fim=true;
+    const P=Player,pr=this.prep,A=P.cur,velho=P.el,urlVelho=P.url,B=pr.el;
+    if(B.paused){try{if(!pas.iniciado)B.currentTime=pas.P.P0}catch{}B.playbackRate=pas.P.rB;B.play().catch(()=>{})}
+    Voz.g(pas.va,0);Voz.neutra(pas.vb);
+    this.prep=null;this.plano=null;
+    P.el=B;P.url=pr.url;P.cur=pr.m;P.mt=null;P.phase='main';P.started=true;P.done=false;P.fadeInOn=false;P.mf=1;
+    B.hidden=false;B.style.opacity=1;B.style.zIndex='';B.playbackRate=pas.P.rB;
+    P.vis=0;P.setK(1);
+    /* a música que saiu para; o eco (se houver) termina sozinho */
+    limparEl(velho);if(!pas.eco)Voz.neutra(P.voz(velho));else{const v=P.voz(velho);Voz.lo(v,0);Voz.hi(v,0);Voz.hp(v,10)}
+    if(urlVelho)URL.revokeObjectURL(urlVelho);
+    P.markPlayed(A);
+    P.watch();renderList();P.ui();Telao.sendLoad();
+    if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:P.cue(),artist:descOf(P.cur),album:state.evento?.nome||'Palco Musical'})}catch{}}
+    /* volta devagar ao andamento original da música que entrou */
+    const c=this.cfg(P.cur),from=B.playbackRate;
+    if(c.voltar&&Math.abs(from-1)>.002){
+      const t0=performance.now(),T=Math.min(30000,Math.max(8000,Math.abs(from-1)*400000));
+      const g=()=>{if(P.el!==B||this.ativo||B.paused&&!P.playing)return;const q=Math.min(1,(performance.now()-t0)/T);B.playbackRate=from+(1-from)*q;if(q<1)this.voltaT=setTimeout(g,120)};
+      this.voltaT=setTimeout(g,1500);
+    }
+    this.aoCarregar(P.cur);
+  },
+  /* pausa/parada no meio da passagem: fica com a música que estava mais alta */
+  interromper(){const pas=this.ativo;if(!pas)return;if(pas.kB>=.5||pas.cortou)this.concluir();else this.abortar()},
+  abortar(){
+    const pas=this.ativo;if(!pas)return;
+    clearInterval(this.loop);this.loop=null;this.ativo=null;pas.fim=true;
+    const pr=this.prep,P=Player;
+    if(pr){try{pr.el.pause()}catch{}pr.el.hidden=true;pr.el.style.opacity='';pr.el.style.zIndex='';pr.el.playbackRate=1;try{pr.el.currentTime=pr.m.inicio||0}catch{}}
+    Voz.g(pas.vb,0);Voz.neutra(pas.vb);Voz.neutra(pas.va);
+    P.el.style.opacity=1;P.vis=0;P.setK(1);this.plano=null;P.ui();
+  }
+};
+
+/* ---------- prévia de uma passagem (editor do remix) ---------- */
+const Previa={
+  els:null,vozes:null,pas:null,loop:null,urls:[],fimT:null,
+  async tocar(ma,mb,cfg,onEstado){
+    this.parar();
+    if(Player.playing){Player.pauseAll();toast('O player foi pausado para você ouvir a prévia.','info',3000)}
+    if(DJ.tocando?.())DJ.pauseAll();
+    const[ba,bb]=await Promise.all([DB.get('audios',ma.id),DB.get('audios',mb.id)]);
+    if(!ba||!bb){onEstado('A prévia precisa dos dois arquivos neste aparelho. Links tocam com passagem por volume.');return}
+    Player.ensureGraph();const ctx=Player.ctx;
+    if(!this.els){this.els=[new Audio(),new Audio()];this.els.forEach(e=>{e.preload='auto';e.preservesPitch=true;e.webkitPreservesPitch=true});if(ctx)try{this.vozes=this.els.map(e=>mkVoz(ctx,e,ctx.destination))}catch{this.vozes=null}}
+    const[ea,eb]=this.els,meu=this.tok=uid();
+    onEstado('Analisando o BPM das duas músicas…');
+    await Promise.race([Promise.all([Analise.pedir(ma.id),Analise.pedir(mb.id)]),sleep(20000)]);
+    if(this.tok!==meu)return;
+    this.urls=[URL.createObjectURL(ba),URL.createObjectURL(bb)];
+    const meta=e=>new Promise(r=>{if(e.readyState>0)return r();const f=()=>{e.removeEventListener('loadedmetadata',f);r()};e.addEventListener('loadedmetadata',f);setTimeout(r,6000)});
+    ea.src=this.urls[0];eb.src=this.urls[1];ea.playbackRate=1;eb.playbackRate=1;await Promise.all([meta(ea),meta(eb)]);
+    if(this.tok!==meu)return;
+    const A=Remix.dados(ma,ea),B=Remix.dados(mb,eb);
+    const pl=planoRemix({...A,t:A.ini,rate:1},B,cfg);
+    const va=this.vozes?.[0]||vozSimples(ea),vb=this.vozes?.[1]||vozSimples(eb);
+    Voz.neutra(va);Voz.neutra(vb);Voz.g(vb,0);Voz.g(va,state.volume);
+    try{ea.currentTime=Math.max(A.ini,pl.S-8)}catch{}
+    await ea.play().catch(()=>{});
+    this.pas=new Passagem({va,vb,A,B,P:pl,vol:()=>state.volume});
+    this.pas.aoFim=()=>{clearInterval(this.loop);this.loop=null;onEstado('Passagem concluída · ouvindo o começo da próxima…');
+      this.fimT=setTimeout(()=>{const t0=performance.now();const f=()=>{const q=Math.min(1,(performance.now()-t0)/1500);Voz.g(vb,state.volume*(1-q));if(q<1)this.fimT=setTimeout(f,40);else this.parar(true)};f()},6000)};
+    this.loop=setInterval(()=>{try{this.pas?.passo()}catch(e){console.error(e);this.parar()}},15);
+    onEstado(`▶ Prévia: ${resumoPlano(pl)}`);
+  },
+  parar(fim){
+    this.tok=null;clearInterval(this.loop);this.loop=null;clearTimeout(this.fimT);if(this.pas)this.pas.fim=true;this.pas=null;
+    if(this.els)for(const e of this.els){try{e.pause()}catch{}e.removeAttribute('src');try{e.load()}catch{}}
+    if(this.vozes)this.vozes.forEach(v=>Voz.neutra(v));
+    this.urls.forEach(u=>URL.revokeObjectURL(u));this.urls=[];
+    if(fim)$('#rxSt')&&($('#rxSt').textContent='Prévia terminada.');
+  }
+};
+
+/* ---------- editor do remix de um momento ---------- */
+function infoBpm(m){
+  if(ehLink(m))return'<span class="bpm off">link · emenda por volume</span>';
+  const a=Analise.get(m.id);
+  if(!a)return'<span class="bpm busy">analisando BPM…</span>';
+  if(a.conf<.08)return`<span class="bpm low" title="Batida pouco marcada: a passagem será por volume">${a.bpm.toFixed(0)} BPM?</span>`;
+  return`<span class="bpm"><b>${a.bpm.toFixed(1).replace('.',',')}</b> BPM · <b>${camelot(a)}</b> ${tomTxt(a)}</span>`;
+}
+function openRemix(mid){
+  const ev=state.evento,mo=momPorId(mid);if(!mo)return;
+  const cfg=cfgRemix(mo);if(!mo.mix)cfg.on=true;
+  const lista=()=>sorted().filter(m=>m.momentoId===mid);
+  let vivo=true;const pedidos=new Set();
+  openModal(`${modalHead('Remix · '+esc(mo.nome),'As músicas deste momento tocam emendadas, sem pausa: o BPM é casado (sem mudar o tom da voz), as batidas e os compassos ficam alinhados e a passagem é escolhida pelo ritmo e pelo tom.')}
+    <label class="chk rmx-on"><input type="checkbox" id="rxOn" ${cfg.on?'checked':''}><b>Emendar as músicas deste momento (remix)</b></label>
+    <div id="rxBody" class="rmx-body"></div>
+    <details class="rmx-adv"><summary>${icon('gear')}Ajustes do remix</summary>
+      <div class="mp-ops">
+        <label class="chk"><input type="checkbox" id="rxSync" ${cfg.sync?'checked':''}>Sincronizar BPM e batidas (sem mudar o tom da voz)</label>
+        <label class="chk"><input type="checkbox" id="rxVolta" ${cfg.voltar?'checked':''}>Depois de cada passagem, voltar devagar ao andamento original da música</label>
+        <label class="chk"><input type="checkbox" id="rxSil" ${cfg.silencio?'checked':''}>Pular o silêncio do começo e do fim das músicas</label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Ajuste máximo de BPM</span><select id="rxLim">${[4,6,8,10,12].map(v=>`<option value="${v}" ${+cfg.limite===v?'selected':''}>±${v}%</option>`).join('')}</select></label>
+        <label class="field"><span>Passagem por volume (links e músicas sem batida marcada)</span><select id="rxSegs">${[3,4,6,8,10,12].map(v=>`<option value="${v}" ${+cfg.segs===v?'selected':''}>${v} segundos</option>`).join('')}</select></label>
+      </div>
+    </details>
+    <p class="rmx-st" id="rxSt" hidden></p>
+    <div class="modal-f"><button type="button" class="btn" data-x="add">${icon('plus')}Adicionar música</button><span style="flex:1"></span><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="rxSave">${icon('check')}Salvar remix</button></div>`,
+  {wide:true,onClose:()=>{vivo=false;Previa.parar()},onMount:(md,close)=>{
+    const st=$('#rxSt',md);
+    const status=t=>{st.hidden=!t;st.textContent=t||''};
+    const ler=()=>{
+      cfg.on=$('#rxOn',md).checked;cfg.sync=$('#rxSync',md).checked;cfg.voltar=$('#rxVolta',md).checked;cfg.silencio=$('#rxSil',md).checked;
+      cfg.limite=+$('#rxLim',md).value;cfg.segs=+$('#rxSegs',md).value;
+      $$('[data-tr]',md).forEach(s=>{const id=s.dataset.tr;cfg.t[id]={...(cfg.t[id]||{}),[s.dataset.k]:s.dataset.k==='tempos'?+s.value:s.value}});
+    };
+    const draw=()=>{
+      if(!vivo)return;
+      const L=lista();
+      L.forEach(m=>{if(!ehLink(m)&&!Analise.get(m.id)&&!pedidos.has(m.id)){pedidos.add(m.id);Analise.pedir(m.id).then(()=>{if(vivo){ler();draw()}})}});
+      if(!L.length){$('#rxBody',md).innerHTML=`<div class="note">${icon('info')}<div>Este momento ainda não tem música. Use <b>Adicionar música</b>.</div></div>`;return}
+      $('#rxBody',md).innerHTML=L.map((m,i)=>{
+        const n=L[i+1];let tr='';
+        if(n){
+          const o={...REMIX_DEF,...(cfg.t[m.id]||{})};
+          const A=Remix.dados(m,null),B=Remix.dados(n,null);
+          const pl=A.end?planoRemix({...A,t:A.ini,rate:1},B,cfg):null;
+          const link=ehLink(m)||ehLink(n),mont=temMontagem(m)||temMontagem(n);
+          tr=`<div class="rmx-tr">
+            <div class="rmx-tr-h">${icon('auto')}<b>Passagem ${i+1} → ${i+2}</b><small>${link?'link: entra direto no fim, sem pausa':mont?'tem montagem: entra direto no fim, sem pausa':esc(resumoPlano(pl)||'—')}</small></div>
+            ${link||mont?'':`<div class="rmx-tr-c">
+              <select data-tr="${m.id}" data-k="estilo" aria-label="Estilo da passagem">${REMIX_ESTILOS.map(([k,l])=>`<option value="${k}" ${o.estilo===k?'selected':''}>${l}</option>`).join('')}</select>
+              <select data-tr="${m.id}" data-k="tempos" aria-label="Tamanho da passagem">${[4,8,16,32].map(v=>`<option value="${v}" ${+o.tempos===v?'selected':''}>${v} tempos</option>`).join('')}</select>
+              <button type="button" class="btn sm" data-x="prev" data-i="${i}">${icon('play')}Ouvir a passagem</button></div>`}
+          </div>`;
+        }
+        return`<div class="rmx-song"><span class="mo-n">${i+1}</span>
+          <div class="rmx-i"><b>${esc(m.titulo)}${m.artista?`<span> — ${esc(m.artista)}</span>`:''}</b><small>${[trechoTxt(m)?'✂ '+esc(trechoTxt(m)):'',infoBpm(m)].filter(Boolean).join(' · ')}</small></div>
+          <div class="acts">
+            <button type="button" class="btn icon ghost sm" data-x="up" data-id="${m.id}" ${i?'':'disabled'} aria-label="Subir">${icon('up')}</button>
+            <button type="button" class="btn icon ghost sm" data-x="down" data-id="${m.id}" ${i<L.length-1?'':'disabled'} aria-label="Descer">${icon('down')}</button>
+            <button type="button" class="btn sm ghost" data-x="edit" data-id="${m.id}">${icon('edit')}Trocar / trecho</button>
+          </div></div>${tr}`;
+      }).join('')+(L.length<2?`<div class="note" style="margin-top:10px">${icon('info')}<div>Adicione pelo menos mais uma música a este momento para emendar as duas.</div></div>`:'');
+    };
+    draw();
+    md.addEventListener('change',e=>{if(e.target.closest('[data-tr],#rxSync,#rxSil,#rxLim,#rxSegs')){ler();draw()}});
+    md.addEventListener('click',async e=>{
+      const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;ler();
+      if(k==='up'||k==='down'){
+        const l=sorted(),i=l.findIndex(x=>x.id===b.dataset.id),L=lista(),j=L.findIndex(x=>x.id===b.dataset.id),o=L[j+(k==='up'?-1:1)];if(!o)return;
+        const io=l.findIndex(x=>x.id===o.id);[l[i],l[io]]=[l[io],l[i]];await renumber(l);draw();renderList();Remix.aoCarregar(Player.cur);
+      }else if(k==='edit'){const m=state.musicas.find(x=>x.id===b.dataset.id);if(m){Previa.parar();salvar(false);close();openSongForm(m,null,{depois:()=>openRemix(mid)})}}
+      else if(k==='add'){Previa.parar();salvar(false);close();openSongForm(null,mid,{modo:'junto',depois:()=>openRemix(mid)})}
+      else if(k==='prev'){const L=lista(),i=+b.dataset.i;if(Previa.pas||Previa.tok){Previa.parar();status('Prévia parada.');return}Previa.tocar(L[i],L[i+1],cfg,status)}
+    });
+    const salvar=async(av=true)=>{
+      ler();const ids=new Set(lista().map(m=>m.id));for(const k of Object.keys(cfg.t))if(!ids.has(k))delete cfg.t[k];
+      mo.mix={on:cfg.on,estilo:cfg.estilo,tempos:cfg.tempos,sync:cfg.sync,voltar:cfg.voltar,silencio:cfg.silencio,limite:cfg.limite,segs:cfg.segs,t:cfg.t};
+      await saveEvento(ev);pushMeta(ev);renderList();if(Player.cur&&!Remix.ativo)Remix.aoCarregar(Player.cur);
+      if(av)toast(cfg.on?`Remix salvo: as músicas de <b>${esc(mo.nome)}</b> tocam emendadas.`:`Remix desligado em <b>${esc(mo.nome)}</b>: as músicas tocam uma de cada vez.`,'ok',4500);
+    };
+    $('#rxSave',md).onclick=async()=>{vivo=false;Previa.parar();await salvar();close()};
+  }});
+}
+
+/* ---------- continuar a música do momento anterior ---------- */
+function openContinua(mid){
+  const ev=state.evento,l=ev.momentos||[],i=l.findIndex(x=>x.id===mid),mo=l[i];if(!mo||i<1)return;
+  const proprias=state.musicas.filter(m=>m.momentoId===mid);
+  const orig=Cadeia.origem(l[i-1].id),doOrig=orig?sorted().filter(m=>m.momentoId===orig.id):[];
+  const ultima=doOrig[doOrig.length-1]||null;
+  let url=null;
+  openModal(`${modalHead('Mesma música do momento anterior',esc(mo.nome))}
+    ${proprias.length?`<div class="note warn">${icon('alert')}<div>Este momento tem ${proprias.length>1?proprias.length+' músicas':'uma música'}. Para ele continuar a música anterior, mova ou exclua ${proprias.length>1?'essas músicas':'essa música'} primeiro (em <b>Trocar</b> você muda o momento dela).</div></div>`
+    :`<p class="muted">Quando o cronograma chegar em <b>${esc(mo.nome)}</b>, a música de <b>${esc(orig?.nome||l[i-1].nome)}</b>${ultima?` (<b>${esc(ultima.titulo)}</b>)`:''} <b>continua tocando, sem parar</b>. Só o nome do momento muda no painel, no modo palco e no telão.</p>
+    <div class="field" style="margin-top:14px"><span>Trocar o nome do momento sozinho aos (opcional)</span>
+      <div class="copyrow"><input id="ctT" value="${mo.aPartir>0?fmtP(mo.aPartir):''}" placeholder="ex.: 1:32 — vazio: troca no botão ▶▶" inputmode="decimal" autocomplete="off">${ultima&&!ehLink(ultima)?`<button type="button" class="btn sm" id="ctMark">${icon('flag')}Marcar</button>`:''}</div>
+      ${ultima&&!ehLink(ultima)?`<audio id="ctA" controls preload="metadata" style="width:100%;margin-top:10px"></audio>`:''}
+      <p class="hint">O tempo é de <b>${esc(ultima?.titulo||'a música do momento anterior')}</b>. Sem tempo marcado, o nome muda quando você toca em <b>▶▶ Próximo</b> — o som não para.</p></div>`}
+    <div class="modal-f">${mo.continua?`<button type="button" class="btn danger" id="ctOff">Desligar</button>`:''}<span style="flex:1"></span><button type="button" class="btn" data-close>Cancelar</button>${proprias.length?'':`<button type="button" class="btn primary" id="ctOk">${icon('check')}${mo.continua?'Salvar':'Continuar a música'}</button>`}</div>`,
+  {onClose:()=>{if(url)URL.revokeObjectURL(url)},onMount:(md,close)=>{
+    const au=$('#ctA',md);
+    if(au&&ultima)DB.get('audios',ultima.id).then(b=>{if(!b)return;url=URL.createObjectURL(b);au.src=url;au.addEventListener('loadedmetadata',()=>{if(mo.aPartir>0)au.currentTime=mo.aPartir;else if(ultima.inicio)au.currentTime=ultima.inicio},{once:true})});
+    $('#ctMark',md)&&($('#ctMark',md).onclick=()=>{if(au)$('#ctT',md).value=fmtP(au.currentTime)});
+    const fim=async(on)=>{
+      if(on){const v=$('#ctT',md).value.trim();if(v&&!TIME_RE.test(v.replace(',','.')))return toast('Tempo inválido. Use, por exemplo, 1:32.','warn');
+        mo.continua=true;const t=parseTime(v);if(t>0){mo.aPartir=t;mo.aPartirId=ultima?.id||''}else{delete mo.aPartir;delete mo.aPartirId}}
+      else{delete mo.continua;delete mo.aPartir;delete mo.aPartirId}
+      await saveEvento(ev);pushMeta(ev);close();renderList();Player.ui();
+      toast(on?`<b>${esc(mo.nome)}</b> continua a música do momento anterior, sem parar.`:`<b>${esc(mo.nome)}</b> voltou a ter música própria.`,'ok',4500);
+    };
+    $('#ctOk',md)&&($('#ctOk',md).onclick=()=>fim(true));
+    $('#ctOff',md)&&($('#ctOff',md).onclick=()=>fim(false));
+  }});
+}
+/* texto curto da passagem entre duas músicas do mesmo momento (lista do cronograma) */
+function trRemixTxt(a,b){
+  if(ehLink(a)||ehLink(b)||temMontagem(a)||temMontagem(b))return'emenda direta, sem pausa';
+  const mo=momPorId(a.momentoId),A=Remix.dados(a,null),B=Remix.dados(b,null);
+  if(!A.end)return'emenda com batidas alinhadas';
+  if(!Analise.get(a.id)||!Analise.get(b.id))return'emenda · BPM ainda não analisado';
+  return resumoPlano(planoRemix({...A,t:A.ini,rate:1},B,cfgRemix(mo)));
 }
 
 /* =========================================================
