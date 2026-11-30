@@ -13,6 +13,42 @@
 
 ## Novidades do cronograma: trocar música, mesma música em vários momentos e remix
 
+### Playlist do YouTube no AUTO MIX
+1. Abra **Mais → Playlist do YouTube**. O botão também está no modo DJ (**Playlist YouTube**, ao lado do Deezer) e no menu **⋯** de um momento.
+2. Cole o link da playlist e toque em **Ler playlist**. Valem:
+   - `youtube.com/playlist?list=…`;
+   - link de um vídeo dentro da playlist (`watch?v=…&list=…`);
+   - YouTube Music.
+3. O app lista todos os vídeos com título e artista. Desmarque os que não quiser.
+4. Escolha para onde as músicas vão:
+   - **Decks:** entram na lista Avulsas e tocam já no AUTO MIX;
+   - **Um momento do cronograma:** viram músicas por link daquele momento, e você pode usar o **Auto Mix** do momento depois.
+5. Escolha a ordem (a da playlist ou embaralhada), o que fazer no fim (parar, repetir ou seguir o cronograma) e o tamanho da passagem.
+6. Toque em **Tocar no Auto Mix**. As músicas tocam uma depois da outra, com passagem automática entre os decks.
+
+Bom saber:
+- A playlist precisa ser **pública** ou **não listada**. Playlists privadas não abrem fora da sua conta.
+- Sem a chave da API do YouTube (fica na janela do **Deezer**, no modo DJ), o app lê até **200** vídeos. Com a chave, lê até 500.
+- O YouTube não deixa o app ler o áudio dos vídeos. Por isso a passagem é **por volume** (crossfade), sem casar o BPM. Para mixar com BPM sincronizado, use arquivos.
+- Vídeos que o dono não deixa tocar fora do YouTube são **pulados sozinhos**, sem deixar a pista em silêncio.
+- Vídeos que já estão nos decks não são duplicados.
+- Anúncios do YouTube podem aparecer, e é preciso internet durante o evento.
+
+### Auto Mix inteligente de um momento
+Para momentos com várias músicas (ex.: **Abertura da pista**), toque em **Auto Mix** no cabeçalho do momento. Também dá para fazer no menu **⋯** do momento ou na janela do **Remix**.
+1. O app analisa o BPM e o tom de cada música (alguns segundos na primeira vez) e mostra a ordem que vai tocar.
+2. Escolha a **ordem**:
+   - **Inteligente (BPM e tom):** monta a sequência com as passagens mais fáceis (andamentos próximos e tons que combinam).
+   - **Energia subindo:** começa pela música mais lenta e vai acelerando.
+   - **Como no cronograma** ou **Embaralhar**.
+3. Entre as músicas aparece como será cada passagem: verde = fácil, laranja = BPM ou tom diferente, vermelho = os dois diferentes.
+4. Escolha o que acontece **quando as músicas acabarem** (seguir o cronograma, parar ou repetir) e o **tamanho da passagem**.
+5. Toque em **Começar o Auto Mix**. Os decks abrem com **AUTO MIX** e **Mix PRO** ligados: BPM sincronizado, batidas alinhadas e passagem no início das frases musicais. Se preferir, use **Só preparar nos decks** e dê o play quando quiser.
+- Marque **Salvar esta ordem no cronograma** para o player e o remix seguirem a mesma ordem.
+- Na janela do **Remix**, o botão **Ordem inteligente** reordena as músicas do momento do mesmo jeito.
+- Se os decks já estiverem tocando, as músicas do momento entram depois da que está no ar.
+- **Remix x Auto Mix:** o **Remix** emenda as músicas sozinho no player do cronograma quando chega a vez daquele momento. O **Auto Mix** toca o momento nos decks, quando você mandar, com as formas de onda, os efeitos e o controle manual do modo DJ.
+
 ### Tempo da música em tempo real
 - O player mostra **Tocou** (o que já tocou) e **Falta** (o que ainda falta), atualizados 10 vezes por segundo. Embaixo aparece o **Total** do trecho.
 - O tempo conta o trecho marcado: começa em 0:00 no início marcado e termina no ponto final.

@@ -286,6 +286,29 @@ main{padding:22px max(16px,env(safe-area-inset-left)) calc(var(--player-h) + 40p
 .mo-tr{display:flex;align-items:center;gap:8px;margin:-2px 0 -2px 22px;padding:2px 10px;font-size:.78rem;color:var(--muted);border-left:2px solid rgba(139,108,255,.55)}
 .mo-tr .ic{color:var(--violet);flex:none}
 .s-trocar{min-height:32px;padding:0 10px}
+.am-seg label{min-width:150px}
+.yp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.yp-ol{list-style:none;margin:8px 0 0;padding:6px;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.yp-ol li label{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:10px;cursor:pointer}
+.yp-ol li label:hover{background:var(--surface2)}
+.yp-ol li.off{opacity:.5}
+.yp-ol .i{display:flex;flex-direction:column;min-width:0}
+.yp-ol .i b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yp-ol .i small{color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yp-ol input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.am-sub{margin-top:8px}
+.am-q{margin-top:12px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.am-ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.am-ol>li:not(.am-tr){display:flex;align-items:center;gap:10px;padding:6px 2px}
+.am-tr{display:flex;align-items:center;gap:8px;margin-left:16px;padding:2px 10px;font-size:.78rem;color:var(--muted);border-left:2px solid var(--line-strong)}
+.am-tr .ic{flex:none}
+.am-tr.ok{border-color:var(--ok)}.am-tr.ok .ic{color:var(--ok)}
+.am-tr.meio{border-color:var(--warn)}.am-tr.meio .ic{color:var(--warn)}
+.am-tr.dif{border-color:var(--danger)}.am-tr.dif .ic{color:var(--danger)}
+.am-busy{font-size:.85rem;color:var(--accent2);display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.am-res{font-size:.85rem;margin:10px 0 0;display:flex;gap:8px;align-items:center;color:var(--muted)}
+.am-res b{color:var(--text)}
+@media(max-width:720px){.mo-h>.btn.sm span{display:none}}
 .sheet-list button>span{display:flex;flex-direction:column;min-width:0}
 .sheet-list button small{color:var(--muted);font-weight:400;font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sf-seg{display:flex;flex-wrap:wrap}
@@ -3798,7 +3821,7 @@ const DJ={
     const el=$('#dj');el.hidden=false;el.classList.remove('dj-min');this.aberto=true;document.body.classList.add('dj-on');
     this.montar();
     Avulsas.carregar().then(()=>this.render());
-    if(!this.A.m&&!this.B.m){const L=this.lista();const n1=L.find(m=>m.status!=='tocada')||L[0];if(n1){this.A.load(n1).then(()=>{const n2=this.proxima(n1.id);if(n2)this.B.load(n2)})}}
+    if(!this.A.m&&!this.B.m&&!this._semCarga){const L=this.lista();const n1=L.find(m=>m.status!=='tocada')||L[0];if(n1){this.A.load(n1).then(()=>{const n2=this.proxima(n1.id);if(n2)this.B.load(n2)})}}
     this.render();this.loop();
   },
   fechar(){
@@ -3991,11 +4014,14 @@ const Avulsas={
   lista:[],evId:null,
   chave(){return'dj_av_'+(state.evento?.id||'')},
   async carregar(){
-    const id=state.evento?.id||null;if(id===this.evId)return;
-    this.evId=id;this.lista=id?((await DB.cfg(this.chave()))||[]):[];
-    for(const m of this.lista)Object.assign(m,{avulsa:true,status:m.status||'pronta',inicio:0,fim:0});
+    const id=state.evento?.id||null;if(id===this.evId)return this._p;
+    /* quem chamar durante o carregamento espera o mesmo (senão a lista lida do banco apagaria o que acabou de entrar) */
+    this.evId=id;this.lista=[];
+    this._p=(async()=>{const L=id?((await DB.cfg('dj_av_'+id))||[]):[];if(this.evId!==id)return;
+      for(const m of L)Object.assign(m,{avulsa:true,status:m.status||'pronta',inicio:0,fim:0});this.lista=L})();
+    return this._p;
   },
-  salvar(){if(!this.evId)return;DB.setCfg(this.chave(),this.lista.map(({id,titulo,artista,link,mime,nomeArquivo,tamanho,video,semTitulo,dz,off,previa,yt})=>({id,titulo,artista,link,mime,nomeArquivo,tamanho,video,semTitulo,dz,off,previa,yt})));DJ.render()},
+  salvar(){if(!this.evId)return;DB.setCfg(this.chave(),this.lista.map(({id,titulo,artista,link,mime,nomeArquivo,tamanho,video,semTitulo,dz,off,previa,yt,ytpl})=>({id,titulo,artista,link,mime,nomeArquivo,tamanho,video,semTitulo,dz,off,previa,yt,ytpl})));DJ.render()},
   get(id){return this.lista.find(x=>x.id===id)},
   async addArquivos(files){
     const out=[];
@@ -4311,7 +4337,7 @@ function renderMoments(){
         <span class="grip" title="Arraste para reordenar">${icon('grip')}</span>
         <span class="mo-n">${String(i+1).padStart(2,'0')}</span>
         <div class="mo-t"><strong>${esc(mo.nome)}</strong><small>${sub}</small></div>
-        ${list.length>1?`<button class="btn sm ${mix?'mo-mixon':'ghost'}" data-mo="remix" data-mid="${mo.id}" title="Emendar as músicas deste momento com o BPM sincronizado">${icon('auto')}${mix?'Remix':'Emendar'}</button>`:''}
+        ${list.length>1?`<button class="btn sm ${mix?'mo-mixon':'ghost'}" data-mo="remix" data-mid="${mo.id}" title="Emendar as músicas deste momento com o BPM sincronizado (no player do cronograma)">${icon('auto')}<span>${mix?'Remix':'Emendar'}</span></button><button class="btn sm ghost mo-am" data-mo="automix" data-mid="${mo.id}" title="Auto Mix inteligente: tocar as músicas deste momento nos decks, na melhor ordem de BPM e tom">${icon('decks')}<span>Auto Mix</span></button>`:''}
         <div class="acts">
           <button class="btn icon ghost sm" data-mo="up" data-mid="${mo.id}" title="Subir" aria-label="Subir momento">${icon('up')}</button>
           <button class="btn icon ghost sm" data-mo="down" data-mid="${mo.id}" title="Descer" aria-label="Descer momento">${icon('down')}</button>
@@ -4383,6 +4409,7 @@ function bindSongs(ul){
       else if(k==='add')openSongForm(null,id);
       else if(k==='more')openMomentMenu(id);
       else if(k==='remix')openRemix(id);
+      else if(k==='automix')openAutoMixMomento(id);
       else if(k==='cont')openContinua(id);
       return;
     }
@@ -4442,7 +4469,9 @@ function openMomentMenu(mid){
       ${ms.map(m=>`<button data-m="trocar" data-id="${m.id}">${icon('edit')}<span>Trocar a música<small>${esc(m.titulo)}${m.artista?' — '+esc(m.artista):''}</small></span></button>`).join('')}
       <button data-m="add">${icon('plus')}${n?'Adicionar outra música (tocam emendadas ou em sequência)':'Adicionar música'}</button>
       ${n?`<button data-m="remix">${icon('auto')}<span>Remix: emendar as músicas com o BPM sincronizado<small>${mo.mix?.on?'Ligado':'Desligado'}${n<2?' · precisa de 2 músicas ou mais':''}</small></span></button>`:''}
+      ${n>1?`<button data-m="automix">${icon('decks')}<span>Auto Mix inteligente nos decks<small>Toca as ${n} músicas com BPM sincronizado, na melhor ordem de BPM e tom</small></span></button>`:''}
       ${idx>0&&!n?`<button data-m="cont">${icon('next')}<span>${mo.continua?'Ajustar a continuação da música anterior':'Usar a mesma música do momento anterior (sem parar)'}</span></button>`:''}
+      <button data-m="ytpl">${icon('video')}<span>Importar playlist do YouTube para este momento<small>Todas as músicas da playlist, para tocar no Auto Mix</small></span></button>
       <button data-m="ren">${icon('edit')}Renomear momento</button>
       <button data-m="cron">${icon('list')}Editar cronograma completo</button>
       <button data-m="del" class="danger">${icon('trash')}Excluir momento</button>
@@ -4453,6 +4482,8 @@ function openMomentMenu(mid){
     if(k==='trocar'){const m=state.musicas.find(x=>x.id===b.dataset.id);if(m)openSongForm(m)}
     else if(k==='add')openSongForm(null,mid,{modo:'junto'});
     else if(k==='remix')openRemix(mid);
+    else if(k==='automix')openAutoMixMomento(mid);
+    else if(k==='ytpl')openYtPlaylist({mid});
     else if(k==='cont')openContinua(mid);
     else if(k==='cron')openCronograma();
     else if(k==='ren'){const v=await promptDialog('Renomear momento','Nome do momento',mo.nome);if(v){mo.nome=v;await saveEvento(ev);pushMeta(ev);renderList();Player.ui()}}
@@ -5941,7 +5972,8 @@ function openMais(){
       <button data-m="ficha"><span class="mi">${icon('print')}</span><span>Ficha do evento (PDF)<small>Para imprimir e acompanhar</small></span></button>
       <button data-m="pasta"><span class="mi">${icon('download')}</span><span>Pasta de músicas (MP3)<small>ZIP com uma subpasta por momento</small></span></button>`:''}
       <div class="mais-sep"></div>
-      ${ev?`<button data-m="dj"><span class="mi">${icon('decks')}</span><span>Modo DJ (2 decks)<small>Mixagem contínua entre as músicas</small></span></button>`:''}
+      ${ev?`<button data-m="dj"><span class="mi">${icon('decks')}</span><span>Modo DJ (2 decks)<small>Mixagem contínua entre as músicas</small></span></button>
+      <button data-m="ytpl"><span class="mi">${icon('video')}</span><span>Playlist do YouTube<small>Cole o link e toque tudo no AUTO MIX</small></span></button>`:''}
       <button data-m="auto"><span class="mi">${icon('auto')}</span><span>Tocar a próxima automaticamente<small>Ao terminar uma música</small></span><i class="sw ${state.auto?'on':''}"></i></button>
       <div class="mais-sep"></div>
       <div style="padding:8px 12px 10px"><div class="hint" style="margin-bottom:8px;font-weight:600;color:var(--muted)">Aparência</div>${Tema.segHTML()}</div>
@@ -5953,7 +5985,7 @@ function openMais(){
     const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;
     if(k==='auto'){$('#plAuto').click();$('.sw',b).classList.toggle('on',state.auto);return}
     if(k==='instalar'){close();return instalarApp()}
-    close();setTimeout(()=>({dj:()=>DJ.abrir(),novo:()=>openEventForm(),cad:openCadastroLink,links:openLinks,ficha:()=>fichaDoEvento(),pasta:()=>baixarPastaMusicas(),marca:openBrand,cfg:openSettings})[k]?.(),220);
+    close();setTimeout(()=>({dj:()=>DJ.abrir(),ytpl:()=>openYtPlaylist(),novo:()=>openEventForm(),cad:openCadastroLink,links:openLinks,ficha:()=>fichaDoEvento(),pasta:()=>baixarPastaMusicas(),marca:openBrand,cfg:openSettings})[k]?.(),220);
   }}});
 }
 async function instalarApp(){
@@ -7464,7 +7496,7 @@ const YTBusca={
     /* o player do YouTube nunca ficou pronto (bloqueio, verificação ou internet lenta) */
     if(!ext._ok)return falhou('o YouTube não abriu este vídeo (pode estar bloqueado para tocar fora do YouTube ou pedindo verificação).');
     /* bloqueio que só aparece na hora do play (comum em vídeos de gravadora) */
-    ext.addEventListener('error',()=>{if(this.ext===ext)falhou(ext.erro||'erro ao tocar o vídeo.').then(r=>{if(r&&this.m===m)this.play()})});
+    ext.addEventListener('error',()=>{if(this.ext===ext)falhou(ext.erro||'erro ao tocar o vídeo.').then(r=>{if(r&&this.m===m)this.play();else if(!r)this.dj.pularFalha?.(this,m)})});
     return ok;
   };
   const ru=Deezer.renderUi.bind(Deezer);Deezer.renderUi=function(){
@@ -8447,7 +8479,7 @@ function openRemix(mid){
       </div>
     </details>
     <p class="rmx-st" id="rxSt" hidden></p>
-    <div class="modal-f"><button type="button" class="btn" data-x="add">${icon('plus')}Adicionar música</button><span style="flex:1"></span><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="rxSave">${icon('check')}Salvar remix</button></div>`,
+    <div class="modal-f"><button type="button" class="btn" data-x="add">${icon('plus')}Adicionar música</button><button type="button" class="btn" data-x="ordem" title="Reordena as músicas deste momento pela melhor sequência de BPM e tom">${icon('sparkle')}Ordem inteligente</button><button type="button" class="btn" data-x="am" title="Tocar agora nos decks com AUTO MIX">${icon('decks')}Auto Mix</button><span style="flex:1"></span><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="rxSave">${icon('check')}Salvar remix</button></div>`,
   {wide:true,onClose:()=>{vivo=false;Previa.parar()},onMount:(md,close)=>{
     const st=$('#rxSt',md);
     const status=t=>{st.hidden=!t;st.textContent=t||''};
@@ -8494,6 +8526,9 @@ function openRemix(mid){
         const io=l.findIndex(x=>x.id===o.id);[l[i],l[io]]=[l[io],l[i]];await renumber(l);draw();renderList();Remix.aoCarregar(Player.cur);
       }else if(k==='edit'){const m=state.musicas.find(x=>x.id===b.dataset.id);if(m){Previa.parar();salvar(false);close();openSongForm(m,null,{depois:()=>openRemix(mid)})}}
       else if(k==='add'){Previa.parar();salvar(false);close();openSongForm(null,mid,{modo:'junto',depois:()=>openRemix(mid)})}
+      else if(k==='ordem'){const L=lista();if(L.some(m=>!ehLink(m)&&!Analise.get(m.id))){status('Aguarde: ainda analisando o BPM e o tom…');return}
+        const nova=ordemInteligente(L),l=sorted(),pos=l.map((m,i)=>m.momentoId===mid?i:-1).filter(i=>i>=0);pos.forEach((p,j)=>{l[p]=nova[j]});await renumber(l);draw();renderList();Remix.aoCarregar(Player.cur);status('Músicas reordenadas pela melhor sequência de BPM e tom.')}
+      else if(k==='am'){Previa.parar();await salvar(false);close();openAutoMixMomento(mid)}
       else if(k==='prev'){const L=lista(),i=+b.dataset.i;if(Previa.pas||Previa.tok){Previa.parar();status('Prévia parada.');return}Previa.tocar(L[i],L[i+1],cfg,status)}
     });
     const salvar=async(av=true)=>{
@@ -8543,6 +8578,356 @@ function trRemixTxt(a,b){
   if(!A.end)return'emenda com batidas alinhadas';
   if(!Analise.get(a.id)||!Analise.get(b.id))return'emenda · BPM ainda não analisado';
   return resumoPlano(planoRemix({...A,t:A.ini,rate:1},B,cfgRemix(mo)));
+}
+
+/* =========================================================
+   AUTO MIX INTELIGENTE DE UM MOMENTO
+   Toca as músicas de um momento nos decks, com AUTO MIX + Mix PRO
+   (BPM sincronizado, batidas alinhadas, passagem na frase musical),
+   numa ordem que pode ser escolhida pelo BPM e pelo tom.
+   ========================================================= */
+const anOk=m=>{const a=!ehLink(m)&&Analise.get(m.id);return a&&a.conf>=.08?a:null};
+/* custo de passar de a para b: diferença de BPM (%) + tom que não combina + (opcional) energia caindo */
+function custoPassagem(a,b,{subindo=false}={}){
+  const A=anOk(a),B=anOk(b);if(!A||!B)return 12;
+  let d=Infinity;for(const k of[1,2,.5])d=Math.min(d,Math.abs(A.bpm/(B.bpm*k)-1)*100);
+  let c=d;if(!tonsCombinam(A,B))c+=6;if(subindo&&B.bpm<A.bpm-1.5)c+=5;
+  return c;
+}
+/* ordem inteligente: vizinho mais próximo + melhoria 2-opt; músicas sem análise (links) vão para o fim */
+function ordemInteligente(L,{subindo=false}={}){
+  const com=L.filter(anOk),sem=L.filter(m=>!anOk(m));
+  if(com.length<3)return subindo?[...com.sort((a,b)=>anOk(a).bpm-anOk(b).bpm),...sem]:[...com,...sem];
+  const cst=(a,b)=>custoPassagem(a,b,{subindo});
+  const ini=subindo?com.reduce((x,m)=>anOk(m).bpm<anOk(x).bpm?m:x):com[0];
+  const path=[ini],resto=new Set(com.filter(m=>m!==ini));
+  while(resto.size){const u=path[path.length-1];let best=null,bc=Infinity;for(const m of resto){const c=cst(u,m);if(c<bc){bc=c;best=m}}path.push(best);resto.delete(best)}
+  /* 2-opt: inverte trechos enquanto o custo total cair (o 1º fica fixo) */
+  const total=p=>p.slice(1).reduce((s,m,i)=>s+cst(p[i],m),0);
+  for(let volta=0,melhorou=true;melhorou&&volta<30;volta++){
+    melhorou=false;
+    for(let i=1;i<path.length-1;i++)for(let j=i+1;j<path.length;j++){
+      const q=[...path.slice(0,i),...path.slice(i,j+1).reverse(),...path.slice(j+1)];
+      if(total(q)<total(path)-.01){path.splice(0,path.length,...q);melhorou=true}
+    }
+  }
+  return[...path,...sem];
+}
+function passagemTxt(a,b){
+  const A=anOk(a),B=anOk(b);
+  if(!A||!B)return{ok:null,txt:ehLink(a)||ehLink(b)?'link: passagem por volume':'sem análise: passagem por volume'};
+  let best={d:Infinity,k:1};for(const k of[1,2,.5]){const d=(A.bpm/(B.bpm*k)-1)*100;if(Math.abs(d)<Math.abs(best.d))best={d,k}}
+  const tons=tonsCombinam(A,B),facil=Math.abs(best.d)<=6;
+  return{ok:facil&&tons,meio:facil!==tons,txt:`${A.bpm.toFixed(0)} → ${B.bpm.toFixed(0)} BPM${best.k!==1?(best.k>1?' (meio tempo)':' (dobro)'):''} · ${Math.abs(best.d)<.5?'mesmo andamento':`ajuste ${(-best.d>=0?'+':'')}${(-best.d).toFixed(1).replace('.',',')}%`} · ${camelot(A)} → ${camelot(B)}${tons?' combinam':' tons diferentes'}`};
+}
+
+const AutoMixMomento={
+  async iniciar(mid,ids,{depois='cronograma',mixLen=8,tocar=true}={}){
+    const mo=momPorId(mid);
+    if(Player.playing)Player.pauseAll();
+    /* decks livres: não deixa o modo DJ carregar o cronograma sozinho ao abrir */
+    if(!DJ.aberto){DJ._semCarga=true;DJ.abrir();DJ._semCarga=false}
+    Fila.sync();Fila.ids=[...ids];Fila._hist=[];Fila.usada=true;Fila.salvar();
+    Fila.depois=depois;lsSet('palco_fila_depois',depois);
+    DJ.mixLen=mixLen;try{localStorage.setItem('palco_mixlen',mixLen)}catch{}$$('#djLen button').forEach(x=>x.classList.toggle('on',+x.dataset.len===mixLen));
+    if(!MixPro.on){MixPro.on=true;MixPro.salvarCfg()}
+    /* tira dos decks parados o que não é deste momento */
+    for(const d of DJ.decks)if(!d.playing&&d.m&&!ids.includes(d.m.id))d.unload?.();
+    this.ativo={mid,nome:mo?.nome||''};
+    if(tocar)await Fila.tocar();
+    else{
+      DJ.auto=true;const livre=DJ.decks.find(d=>!d.playing)||DJ.A,n=Fila.proxima();
+      if(n&&await livre.load(n)){const o=DJ.outro(livre),n2=Fila.proxima();if(n2&&!o.playing)o.load(n2)}
+      toast(`<b>Auto Mix pronto</b> · ${esc(mo?.nome||'')}: toque ▶ no deck para começar.`,'ok',5000);
+    }
+    DJ.render();
+  }
+};
+
+function openAutoMixMomento(mid){
+  const mo=momPorId(mid);if(!mo)return;
+  const base=()=>sorted().filter(m=>m.momentoId===mid&&(hasAudio(m)||(m.link&&linkTocavel(m.link))));
+  let ordem=lsGet('palco_am_ordem','inteligente'),subindo=lsGet('palco_am_subindo',false),depois=lsGet('palco_am_depois','cronograma'),len=DJ.mixLen||8,vivo=true,lista=[];
+  const pedidos=new Set();
+  if(base().length<2)return toast('O Auto Mix precisa de pelo menos 2 músicas prontas neste momento.','warn',5000);
+  openModal(`${modalHead('Auto Mix · '+esc(mo.nome),'As músicas deste momento tocam nos decks com AUTO MIX e Mix PRO: BPM sincronizado, batidas alinhadas e passagens no início das frases musicais. A ordem pode ser escolhida pelo BPM e pelo tom.')}
+    <div class="field"><span>Ordem das músicas</span>
+      <div class="seg sf-seg am-seg">
+        <label><input type="radio" name="amOrd" value="inteligente" ${ordem==='inteligente'?'checked':''}><span>${icon('sparkle')}Inteligente (BPM e tom)</span></label>
+        <label><input type="radio" name="amOrd" value="cronograma" ${ordem==='cronograma'?'checked':''}><span>${icon('list')}Como no cronograma</span></label>
+        <label><input type="radio" name="amOrd" value="embaralhar" ${ordem==='embaralhar'?'checked':''}><span>${icon('refresh')}Embaralhar</span></label>
+      </div>
+      <label class="chk am-sub" ${ordem==='inteligente'?'':'hidden'}><input type="checkbox" id="amSub" ${subindo?'checked':''}>Energia subindo: começa pela mais lenta e vai acelerando</label>
+    </div>
+    <div class="am-q" id="amQ"></div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="field"><span>Quando as músicas acabarem</span><select id="amDep">
+        <option value="cronograma" ${depois==='cronograma'?'selected':''}>seguir o cronograma</option>
+        <option value="parar" ${depois==='parar'?'selected':''}>parar</option>
+        <option value="repetir" ${depois==='repetir'?'selected':''}>repetir as músicas</option></select></label>
+      <label class="field"><span>Tamanho da passagem</span><select id="amLen">${[4,8,12,16].map(v=>`<option value="${v}" ${v===len?'selected':''}>${v} segundos</option>`).join('')}</select></label>
+    </div>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="amSalvar">Salvar esta ordem no cronograma (o player e o remix seguem a mesma ordem)</label>
+    ${DJ.tocando()?`<div class="note" style="margin-top:12px">${icon('info')}<div>Os decks estão tocando: as músicas do momento entram <b>depois da que está no ar</b>, com passagem automática.</div></div>`:''}
+    <div class="modal-f"><button type="button" class="btn" id="amPrep">${icon('decks')}Só preparar nos decks</button><span style="flex:1"></span><button type="button" class="btn" data-close>Cancelar</button><button type="button" class="btn primary" id="amGo">${icon('play')}Começar o Auto Mix</button></div>`,
+  {wide:true,onClose:()=>{vivo=false},onMount:(md,close)=>{
+    const calc=()=>{
+      const L=base();
+      if(ordem==='inteligente')lista=ordemInteligente(L,{subindo});
+      else if(ordem==='embaralhar'){lista=[...L];for(let i=lista.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lista[i],lista[j]]=[lista[j],lista[i]]}}
+      else lista=L;
+    };
+    const draw=()=>{
+      if(!vivo)return;
+      const falta=base().filter(m=>!ehLink(m)&&!Analise.get(m.id));
+      falta.forEach(m=>{if(!pedidos.has(m.id)){pedidos.add(m.id);Analise.pedir(m.id).then(()=>{if(vivo){if(ordem==='inteligente')calc();draw()}})}});
+      let faceis=0,tot=0;
+      $('#amQ',md).innerHTML=`${falta.length?`<p class="am-busy">${icon('sparkle')}Analisando BPM e tom de ${falta.length} música${falta.length>1?'s':''}… a ordem se ajusta sozinha.</p>`:''}<ol class="am-ol">${lista.map((m,i)=>{
+        const n=lista[i+1],p=n?passagemTxt(m,n):null;if(p){tot++;if(p.ok)faceis++}
+        return`<li><span class="mo-n">${i+1}</span><div class="rmx-i"><b>${esc(m.titulo)}${m.artista?`<span> — ${esc(m.artista)}</span>`:''}</b><small>${infoBpm(m)}</small></div></li>${p?`<li class="am-tr ${p.ok?'ok':p.ok===null?'':p.meio?'meio':'dif'}">${icon('auto')}<span>${esc(p.txt)}</span></li>`:''}`}).join('')}</ol>
+        ${tot?`<p class="am-res">${faceis===tot?icon('check'):icon('info')}<span><b>${faceis} de ${tot}</b> passagens fáceis (BPM próximo e tons que combinam).${faceis<tot?' As outras usam filtro, eco ou corte no compasso.':''}</span></p>`:''}`;
+    };
+    calc();draw();
+    md.addEventListener('change',e=>{
+      if(e.target.name==='amOrd'){ordem=e.target.value;lsSet('palco_am_ordem',ordem);$('.am-sub',md).hidden=ordem!=='inteligente';calc();draw()}
+      else if(e.target.id==='amSub'){subindo=e.target.checked;lsSet('palco_am_subindo',subindo);calc();draw()}
+    });
+    const ir=async tocar=>{
+      /* abre os decks ainda dentro do toque (iPhone/iPad só liberam o áudio assim) */
+      if(Player.playing)Player.pauseAll();
+      DJ._semCarga=true;DJ.abrir();DJ._semCarga=false;
+      try{if(DJ.ctx?.state==='suspended')DJ.ctx.resume()}catch{}
+      depois=$('#amDep',md).value;lsSet('palco_am_depois',depois);len=+$('#amLen',md).value;
+      if($('#amSalvar',md).checked){
+        const l=sorted(),pos=l.map((m,i)=>m.momentoId===mid?i:-1).filter(i=>i>=0),fora=l.filter(m=>m.momentoId===mid&&!lista.includes(m));
+        const nova=[...lista,...fora];pos.forEach((p,k)=>{l[p]=nova[k]});await renumber(l);renderList();
+      }
+      vivo=false;close();
+      await AutoMixMomento.iniciar(mid,lista.map(m=>m.id),{depois,mixLen:len,tocar});
+    };
+    $('#amGo',md).onclick=()=>ir(true);
+    $('#amPrep',md).onclick=()=>ir(false);
+  }});
+}
+
+/* =========================================================
+   PLAYLIST DO YOUTUBE → AUTO MIX
+   Cola o link de uma playlist; o app lê todos os vídeos (com a chave da
+   API do YouTube, se houver; senão pelo próprio player do YouTube) e toca
+   tudo em sequência nos decks com AUTO MIX — ou põe num momento.
+   ========================================================= */
+/* "Artista - Música (Official Video)" → {artista, titulo} */
+function separarTituloYT(t,canal=''){
+  let s=String(t||'').replace(/\s*[\(\[]\s*(official|oficial|lyric|lyrics|letra|clipe|clip|video|vídeo|audio|áudio|visualizer|hd|4k|ao vivo|live)[^\)\]]*[\)\]]/gi,'').replace(/\s*\|\s*.*$/,'').replace(/\s{2,}/g,' ').trim();
+  const m=s.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if(m)return{artista:m[1].trim(),titulo:m[2].trim()};
+  return{artista:String(canal||'').replace(/\s*-\s*(Topic|Tema)$/i,'').replace(/VEVO$/i,'').trim(),titulo:s||t||'Vídeo do YouTube'};
+}
+const YTPlaylist={
+  /* id da playlist no link (youtube.com/playlist?list=…, watch?v=…&list=…, music.youtube.com, youtu.be/…?list=…) */
+  id(raw){
+    try{let s=String(raw||'').trim();if(!s)return null;if(!/^https?:\/\//i.test(s))s='https://'+s;const u=new URL(s);
+      const h=u.hostname.toLowerCase().replace(/^(www\.|m\.)/,'');
+      if(!(h==='youtu.be'||h==='youtube.com'||h.endsWith('.youtube.com')||h==='youtube-nocookie.com'))return null;
+      const l=u.searchParams.get('list');return l&&/^[\w-]{10,}$/.test(l)?l:null}catch{return null}
+  },
+  async ler(list,onProg){
+    let itens=null;
+    /* com a chave da API: títulos, canais e até 500 vídeos (as listas "Mix" automáticas não saem pela API) */
+    if(YTBusca.key&&!/^RD/.test(list)){try{itens=await this.viaApi(list,onProg)}catch(e){console.warn('playlist via API:',e.message)}}
+    if(!itens||!itens.length){itens=await this.viaPlayer(list,onProg);await this.titulos(itens,onProg)}
+    const vistos=new Set();itens=itens.filter(it=>!vistos.has(it.id)&&vistos.add(it.id));
+    return itens;
+  },
+  async viaApi(list,onProg){
+    const out=[];let pt='';
+    try{const pl=await YTBusca.get('playlists',{part:'snippet',id:list});out.titulo=pl.items?.[0]?.snippet?.title||''}catch{}
+    do{
+      const r=await YTBusca.get('playlistItems',{part:'snippet,status',maxResults:50,playlistId:list,...(pt?{pageToken:pt}:{})});
+      for(const it of r.items||[]){const s=it.snippet||{},id=s.resourceId?.videoId;if(!id||/^(deleted|private) video$/i.test(s.title||''))continue;out.push({id,titulo:s.title||'',canal:s.videoOwnerChannelTitle||''})}
+      pt=r.nextPageToken||'';onProg?.(`Lendo a playlist: ${out.length} vídeos…`);
+    }while(pt&&out.length<500);
+    return out;
+  },
+  /* sem chave: o próprio player do YouTube devolve a lista de vídeos (até 200) */
+  async viaPlayer(list,onProg){
+    onProg?.('Abrindo a playlist no YouTube…');
+    await loadScript('https://www.youtube.com/iframe_api',()=>window.YT&&window.YT.Player);
+    await new Promise((r,j)=>{let n=0;const c=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(c);r()}else if(++n>150){clearInterval(c);j(new Error('O YouTube não carregou. Confira a internet.'))}},100)});
+    const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:320px;height:180px;opacity:0;pointer-events:none';
+    const inner=document.createElement('div');box.appendChild(inner);document.body.appendChild(box);
+    let p=null;
+    try{
+      const ids=await new Promise((res,rej)=>{
+        const to=setTimeout(()=>rej(new Error('O YouTube não respondeu. Confira a internet e se a playlist é pública ou não listada.')),25000);
+        p=new YT.Player(inner,{width:'320',height:'180',playerVars:{listType:'playlist',list,autoplay:0,controls:0,playsinline:1,mute:1,...(/^https?:$/.test(location.protocol)?{origin:location.origin}:{})},
+          events:{onReady:()=>{let n=0;const c=setInterval(()=>{let l=null;try{l=p.getPlaylist()}catch{}
+            if(l&&l.length){clearInterval(c);clearTimeout(to);res(l)}
+            else if(++n===12){try{p.cuePlaylist({listType:'playlist',list})}catch{}}
+            else if(n>80){clearInterval(c);clearTimeout(to);rej(new Error('Não consegui ler essa playlist. Ela precisa ser pública ou não listada (playlists privadas só abrem na sua conta).'))}},150)}}});
+      });
+      return ids.filter(id=>/^[\w-]{11}$/.test(id)).map(id=>({id,titulo:'',canal:''}));
+    }finally{try{p?.destroy()}catch{}box.remove()}
+  },
+  /* títulos pelo oEmbed (sem chave); se não der, o título aparece quando o vídeo carregar no deck */
+  async titulos(itens,onProg){
+    let i=0,n=0;
+    const um=async it=>{
+      const w=encodeURIComponent('https://www.youtube.com/watch?v='+it.id);
+      for(const u of[`https://www.youtube.com/oembed?format=json&url=${w}`,`https://noembed.com/embed?url=${w}`]){
+        try{const r=await fetch(u);if(r.status===401||r.status===403){it.bloq=true;return}if(!r.ok)continue;const j=await r.json();
+          if(j?.title){it.titulo=j.title;it.canal=j.author_name||'';return}}catch{}
+      }
+    };
+    await Promise.all(Array.from({length:6},async()=>{while(i<itens.length){const it=itens[i++];await um(it);n++;onProg?.(`Lendo os títulos: ${n} de ${itens.length}`)}}));
+  },
+  /* cria as músicas (Avulsas dos decks) e devolve os ids, sem repetir vídeos que já estão lá */
+  paraAvulsas(itens,list){
+    const ja=new Map(Avulsas.lista.filter(m=>m.link?.tipo==='youtube').map(m=>[m.link.id,m]));const ids=[];let novos=0;
+    for(const it of itens){
+      const tem=ja.get(it.id);if(tem){ids.push(tem.id);continue}
+      const{artista,titulo}=separarTituloYT(it.titulo,it.canal);
+      const m={id:'av:'+uid(),titulo:it.titulo?titulo:`YouTube · ${it.id}`,artista:it.titulo?artista:'',semTitulo:!it.titulo,link:parseLink('https://www.youtube.com/watch?v='+it.id),video:true,avulsa:true,status:'pronta',inicio:0,fim:0,ytpl:list};
+      Avulsas.lista.push(m);ids.push(m.id);novos++;
+    }
+    Avulsas.salvar();return{ids,novos};
+  },
+  /* cria as músicas num momento do cronograma (como músicas por link) */
+  async paraMomento(itens,mid){
+    const ev=state.evento,mo=momPorId(mid);if(!mo)return[];
+    const ja=new Set(state.musicas.filter(m=>m.momentoId===mid&&m.link?.tipo==='youtube').map(m=>m.link.id));
+    let ordem=state.musicas.reduce((a,y)=>Math.max(a,y.ordem||0),0);const out=[];
+    for(const it of itens){
+      if(ja.has(it.id))continue;
+      const{artista,titulo}=separarTituloYT(it.titulo,it.canal),link=parseLink('https://www.youtube.com/watch?v='+it.id);
+      const x={id:uid(),eventoId:ev.id,origem:'manual',recebidoEm:new Date().toISOString(),ordem:++ordem,status:'pronta',duracao:0,
+        titulo:it.titulo?titulo:`YouTube · ${it.id}`,artista:it.titulo?artista:'',obs:'',momentoId:mid,momentoNome:mo.nome,
+        link,audioGistId:null,audioArquivo:null,offline:false,soLocal:false,nomeArquivo:'Link do YouTube',tamanho:0,video:true,inicio:0,fim:0,fadeOut:true};
+      await saveMusica(x);out.push(x);
+    }
+    if(mo.continua){delete mo.continua;delete mo.aPartir;delete mo.aPartirId;await saveEvento(ev);pushMeta(ev)}
+    await renumber();renderList();
+    return out;
+  }
+};
+
+/* começa a fila nos decks; vídeo que não toca fora do YouTube é pulado */
+async function tocarFilaPulando(){
+  if(!DJ.auto){DJ.auto=true;DJ.render()}
+  if(DJ.tocando()){const p=DJ.decks.find(d=>d.playing),o=DJ.outro(p);if(!o.playing&&!o.loading){const n=Fila.proxima();if(n&&o.m?.id!==n.id)await o.load(n)}
+    toast('<b>AUTO MIX ligado</b>: a playlist entra depois da música que está tocando.','ok',5000);return true}
+  const d=DJ.A;
+  for(let k=0;k<8;k++){
+    const n=Fila.proxima();if(!n)break;
+    if(await d.load(n)){
+      DJ.xf=0;const xf=$('#djXf');if(xf)xf.value=0;DJ.aplicarGanhos();await d.play();
+      const n2=Fila.proxima();if(n2&&!DJ.B.playing)DJ.B.load(n2);
+      return true;
+    }
+  }
+  toast('Nenhum vídeo da playlist pôde ser aberto nos decks.','err',7000);return false;
+}
+{
+  /* vídeos que falharam não voltam para a fila */
+  Fila.falhas=new Set();
+  Fila.proxima=function(){const nos=new Set(DJ.decks.map(d=>d.m?.id).filter(Boolean));return this.lista().find(m=>!nos.has(m.id)&&!this.falhas.has(m.id))||null};
+  const ld=Deck.prototype.load;Deck.prototype.load=async function(m,...a){
+    const r=await ld.call(this,m,...a);
+    if(!r&&m&&this.m!==m&&Fila.ids.includes(m.id)){
+      Fila.falhas.add(m.id);Fila.ids=Fila.ids.filter(x=>x!==m.id);Fila.salvar();
+      if(DJ.auto)toast(`Pulando <b>${esc(m.titulo)}</b> (não abriu nos decks).`,'warn',4500);DJ.render();
+    }
+    return r;
+  };
+  /* vídeo bloqueado na hora do play, com AUTO MIX ligado: segue para o próximo sem deixar a pista em silêncio */
+  DJ.pularFalha=async function(d,m){
+    if(!this.auto)return;
+    if(m){Fila.falhas.add(m.id);if(Fila.ids.includes(m.id)){Fila.ids=Fila.ids.filter(x=>x!==m.id);Fila.salvar()}}
+    if(this.tocando())return; /* o outro deck segue; o AUTO MIX prepara a próxima */
+    for(let k=0;k<6;k++){const n=this.proxima(m?.id,true);if(!n)return;if(await d.load(n)){await d.play();this.render();return}}
+  };
+  /* botão no modo DJ, ao lado do Deezer */
+  const mt=DJ.montar;DJ.montar=function(){const novo=!$('#dj').dataset.ok;mt.call(this);if(!novo)return;
+    $('#djDz')?.insertAdjacentHTML('afterend',`<button type="button" class="btn sm yt-btn" id="djYtPl" title="Colar o link de uma playlist do YouTube e tocar tudo no AUTO MIX">${icon('video')}Playlist YouTube</button>`);
+    $('#djYtPl')&&($('#djYtPl').onclick=()=>openYtPlaylist());
+  };
+}
+
+function openYtPlaylist({mid=null}={}){
+  if(!state.evento)return toast('Selecione um evento primeiro.','warn');
+  const cer=isCer(),moms=cer?(state.evento.momentos||[]):[];
+  let itens=[],list=null,destino=mid&&cer?'momento':'decks',lendo=false;
+  openModal(`${modalHead('Playlist do YouTube','Cole o link de uma playlist: todas as músicas tocam uma depois da outra nos decks, com AUTO MIX.')}
+    <form class="copyrow" id="ypF"><input type="url" id="ypIn" placeholder="https://www.youtube.com/playlist?list=…" aria-label="Link da playlist do YouTube" autocomplete="off"><button class="btn primary" type="submit" id="ypLer">${icon('download')}Ler playlist</button></form>
+    <p class="hint">Vale playlist pública ou não listada, link de vídeo dentro de uma playlist (…watch?v=…&amp;list=…) e YouTube Music.${YTBusca.key?'':' Sem a chave da API do YouTube (janela do Deezer, no modo DJ), o app lê até 200 vídeos.'}</p>
+    <p class="am-busy" id="ypSt" hidden></p>
+    <div id="ypRes" hidden>
+      <div class="yp-h"><b id="ypTit"></b><span><button type="button" class="btn sm ghost" id="ypTodos">Marcar todas</button></span></div>
+      <ol class="yp-ol" id="ypOl"></ol>
+      ${cer?`<div class="field" style="margin-top:12px"><span>Para onde vão as músicas</span>
+        <div class="seg sf-seg"><label><input type="radio" name="ypDest" value="decks" ${destino==='decks'?'checked':''}><span>${icon('decks')}Decks (Auto Mix agora)</span></label><label><input type="radio" name="ypDest" value="momento" ${destino==='momento'?'checked':''}><span>${icon('list')}Um momento do cronograma</span></label></div>
+        <select id="ypMom" style="margin-top:8px" ${destino==='momento'?'':'hidden'}>${moms.map(mo=>`<option value="${mo.id}" ${mo.id===mid?'selected':''}>${esc(mo.nome)}</option>`).join('')}</select></div>`:''}
+      <div class="grid2" style="margin-top:12px">
+        <label class="field"><span>Ordem</span><select id="ypOrd"><option value="pl">a da playlist</option><option value="emb">embaralhar</option></select></label>
+        <label class="field"><span>Quando a playlist acabar</span><select id="ypDep"><option value="parar">parar</option><option value="repetir">repetir a playlist</option><option value="cronograma">seguir o cronograma</option></select></label>
+      </div>
+      <label class="field"><span>Tamanho da passagem</span><select id="ypLen">${[4,8,12,16].map(v=>`<option value="${v}" ${v===(DJ.mixLen||8)?'selected':''}>${v} segundos</option>`).join('')}</select></label>
+      <div class="note" style="margin-top:12px">${icon('info')}<div>Vídeos do YouTube não deixam o app ler o áudio: a passagem é <b>por volume</b> (crossfade), sem casar o BPM. Vídeos que o dono não deixa tocar fora do YouTube são <b>pulados</b> sozinhos. Anúncios do YouTube podem aparecer.</div></div>
+    </div>
+    <div class="modal-f"><span style="flex:1"></span><button type="button" class="btn" data-close>Fechar</button><button type="button" class="btn" id="ypAdd" hidden>${icon('plus')}Só adicionar</button><button type="button" class="btn primary" id="ypGo" hidden>${icon('play')}Tocar no Auto Mix</button></div>`,
+  {wide:true,onMount:(md,close)=>{
+    const st=t=>{const e=$('#ypSt',md);e.hidden=!t;e.innerHTML=t?icon('sparkle')+esc(t):''};
+    const draw=()=>{
+      $('#ypRes',md).hidden=!itens.length;$('#ypAdd',md).hidden=$('#ypGo',md).hidden=!itens.length;
+      if(!itens.length)return;
+      const sel=itens.filter(i=>i.on).length;
+      $('#ypTit',md).textContent=`${itens.titulo?itens.titulo+' · ':''}${sel} de ${itens.length} vídeos marcados`;
+      $('#ypOl',md).innerHTML=itens.map((it,i)=>{const{artista,titulo}=separarTituloYT(it.titulo,it.canal);
+        return`<li class="${it.on?'':'off'}"><label><input type="checkbox" data-i="${i}" ${it.on?'checked':''}><span class="mo-n">${i+1}</span><span class="i"><b>${esc(it.titulo?titulo:'Vídeo '+it.id)}</b><small>${esc(it.titulo?artista:'o título aparece ao carregar no deck')}${it.bloq?' · pode não tocar fora do YouTube':''}</small></span></label></li>`}).join('');
+      const dm=destino==='momento';$('#ypGo',md).innerHTML=`${icon('play')}${dm?'Adicionar e tocar no Auto Mix':'Tocar no Auto Mix'}`;$('#ypAdd',md).innerHTML=`${icon('plus')}${dm?'Só adicionar ao momento':'Só adicionar aos decks'}`;
+    };
+    $('#ypF',md).onsubmit=async e=>{
+      e.preventDefault();if(lendo)return;
+      const raw=$('#ypIn',md).value.trim();list=YTPlaylist.id(raw);
+      if(!list){const one=parseLink(raw);return toast(one?.tipo==='youtube'?'Esse link é de um vídeo só. Abra a playlist e copie o link dela (tem “list=” no endereço).':'Cole o link de uma playlist do YouTube (tem “list=” no endereço).','warn',7000)}
+      lendo=true;$('#ypLer',md).disabled=true;itens=[];draw();
+      try{itens=await YTPlaylist.ler(list,st);itens.forEach(i=>i.on=true);
+        if(!itens.length)throw new Error('A playlist está vazia ou é privada.');
+        st('');toast(`<b>${itens.length}</b> vídeos encontrados na playlist.`,'ok',3500)}
+      catch(er){st('');toast(esc(er.message||'Não foi possível ler a playlist.'),'err',8000)}
+      lendo=false;$('#ypLer',md).disabled=false;draw();
+    };
+    md.addEventListener('change',e=>{
+      const c=e.target.closest('[data-i]');if(c){itens[+c.dataset.i].on=c.checked;draw();return}
+      if(e.target.name==='ypDest'){destino=e.target.value;$('#ypMom',md).hidden=destino!=='momento';draw()}
+    });
+    $('#ypTodos',md).onclick=()=>{const all=itens.every(i=>i.on);itens.forEach(i=>i.on=!all);draw()};
+    const ir=async tocar=>{
+      const L=itens.filter(i=>i.on);if(!L.length)return toast('Marque pelo menos um vídeo.','warn');
+      if($('#ypOrd',md).value==='emb')for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+      const dep=$('#ypDep',md).value,len=+$('#ypLen',md).value;
+      /* abre os decks ainda dentro do toque (iPhone/iPad só liberam o som assim) */
+      if(tocar){if(Player.playing)Player.pauseAll();if(!DJ.aberto){DJ._semCarga=true;DJ.abrir();DJ._semCarga=false}try{if(DJ.ctx?.state==='suspended')DJ.ctx.resume()}catch{}}
+      await Avulsas.carregar();
+      let ids;
+      if(destino==='momento'&&cer){
+        const m=$('#ypMom',md).value,novas=await YTPlaylist.paraMomento(L,m);
+        const doMom=new Map(state.musicas.filter(x=>x.momentoId===m&&x.link?.tipo==='youtube').map(x=>[x.link.id,x.id]));
+        ids=L.map(it=>doMom.get(it.id)).filter(Boolean);
+        toast(`<b>${novas.length}</b> música${novas.length===1?'':'s'} da playlist no momento <b>${esc(momPorId(m)?.nome||'')}</b>.`,'ok',5000);
+      }else{const r=YTPlaylist.paraAvulsas(L,list);ids=r.ids;toast(`<b>${r.novos}</b> vídeo${r.novos===1?'':'s'} da playlist na lista Avulsas dos decks${r.ids.length>r.novos?` (${r.ids.length-r.novos} já estavam lá)`:''}.`,'ok',5000)}
+      close();
+      if(!tocar)return;
+      Fila.sync();Fila.ids=[...ids];Fila._hist=[];Fila.falhas.clear();Fila.usada=true;Fila.salvar();
+      Fila.depois=dep;lsSet('palco_fila_depois',dep);
+      DJ.mixLen=len;try{localStorage.setItem('palco_mixlen',len)}catch{}$$('#djLen button').forEach(x=>x.classList.toggle('on',+x.dataset.len===len));
+      for(const d of DJ.decks)if(!d.playing&&d.m&&!ids.includes(d.m.id))d.unload();
+      await tocarFilaPulando();DJ.render();
+    };
+    $('#ypGo',md).onclick=()=>ir(true);
+    $('#ypAdd',md).onclick=()=>ir(false);
+    setTimeout(()=>$('#ypIn',md)?.focus(),250);
+  }});
 }
 
 /* =========================================================
