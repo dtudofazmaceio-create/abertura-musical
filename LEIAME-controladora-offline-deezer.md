@@ -1,4 +1,4 @@
-# Palco Musical: console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
+# Palco Musical: formaturas, cronograma com horários e remix, console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
 
 ## Instalação
 
@@ -10,6 +10,144 @@
 > **iPad:** use o Safari (iPadOS 16.4 ou mais novo). Tudo funciona por toque: decks, mixer, pads de performance, efeitos e pads de efeitos. Veja a seção 0.
 
 ---
+
+## Novidades: formaturas, cronograma com horários e iPad
+
+### Formaturas (escolares e acadêmicas)
+Em **Novo evento**, os tipos agora ficam em grupos. O grupo **Formaturas** tem seis tipos, cada um com o seu cronograma pronto (momentos, duração prevista e responsável):
+
+| Tipo | Para quê | Exemplos de momentos |
+|---|---|---|
+| **Educação Infantil** | ABC / pré-escola | Entrada das professoras, apresentação das crianças, juramento das crianças, entrega dos canudos |
+| **Ensino Fundamental** | 5º e 9º ano | Composição da mesa, orador, paraninfo, juramento, entrega dos certificados |
+| **Ensino Médio / Técnico** | 3º ano e cursos técnicos | Protocolo completo, homenagem ao patrono, valsa dos formandos |
+| **Colação de grau** | Ensino superior | Mesa de honra, abertura da sessão, juramento, outorga de grau, entrega dos diplomas (chamada nominal) |
+| **Culto / Missa** | Culto ecumênico ou missa | Acolhida, leitura e reflexão, bênção dos anéis, bênção final |
+| **Baile de formatura** | Festa | Entrada dos formandos, valsa com os pais, brinde, abertura da pista, show |
+
+- Ao escolher uma formatura, aparece **Dados da formatura**: instituição, curso/série, paraninfo, patrono, orador, juramentista, mestre de cerimônias e professores homenageados.
+- **Formandos:** um nome por linha, na ordem da chamada (dá para colar de uma planilha; números no começo são tirados sozinhos). O botão **Pôr em ordem alfabética** organiza a lista.
+- O **link de cadastro para clientes** também aceita formaturas: a comissão de formatura cadastra o evento, o horário, os dados da formatura e a lista de formandos.
+- No link do cliente, a comissão pode completar ou corrigir os dados da formatura e a lista de formandos em **Dados do evento**.
+
+### Cronograma com horários
+Em **Editar cronograma**:
+- Informe o **Início** e a **duração** (em minutos) de cada momento. O app calcula o **horário previsto** de cada um, a duração total e o término previsto.
+- No botão **⋯** de cada momento: **Responsável** (quem conduz), **Horário fixo** (a conta recomeça a partir dele), **Roteiro / fala** do mestre de cerimônias, **Mesma música do anterior** e **Momento sem música**.
+- **Momento sem música (só fala / protocolo):** discursos, juramento, outorga… Esses momentos não aparecem como pendência e não pedem música ao cliente. Se o cliente mandar uma música para ele, o momento passa a ter música.
+- **Completar com o modelo:** acrescenta os momentos do modelo que faltam (na posição certa) e completa durações e responsáveis vazios, sem apagar nada.
+- A lista principal e o link do cliente mostram o horário de cada momento.
+
+### Ficha em PDF
+- Coluna **Hora**, responsável abaixo do nome do momento e o roteiro em Observações.
+- Quadro **Dados da formatura** no topo e a **Lista de chamada** dos formandos com caixinha de presença (em duas colunas quando a lista é longa).
+- Momentos de fala aparecem como "sem música (fala / protocolo)".
+
+### Correções e iPad
+- **Campos sobrepostos nos formulários:** corrigidos os campos de data e hora, o quadro "Contato do cliente" e as colunas lado a lado, que no Safari do iPad podiam passar por cima do campo vizinho.
+- **Teclado do iPad:** as janelas ficam na parte visível da tela quando o teclado abre, e o campo em que você está digitando vai para o meio da tela. O teclado não abre mais sozinho ao abrir uma janela.
+- **Salvar sempre à vista:** em telas de toque, os botões Cancelar / Salvar ficam fixos no rodapé das janelas longas.
+- **Botões maiores para o dedo** (caixas de marcar, botões pequenos, sugestões e abas).
+- **Barra do player no iPad em pé:** o tempo (Tocou/Falta) não fica mais por cima dos botões.
+- **Painel lateral:** botões com texto longo quebram a linha em vez de vazar.
+- O `sw.js` mudou de versão. Abra o app uma vez com internet no iPad para ele pegar a versão nova.
+
+---
+
+## Novidades do cronograma: trocar música, mesma música em vários momentos e remix
+
+### Playlist do YouTube no AUTO MIX
+1. Abra **Mais → Playlist do YouTube**. O botão também está no modo DJ (**Playlist YouTube**, ao lado do Deezer) e no menu **⋯** de um momento.
+2. Cole o link da playlist e toque em **Ler playlist**. Valem:
+   - `youtube.com/playlist?list=…`;
+   - link de um vídeo dentro da playlist (`watch?v=…&list=…`);
+   - YouTube Music.
+3. O app lista todos os vídeos com título e artista. Desmarque os que não quiser.
+4. Escolha para onde as músicas vão:
+   - **Decks:** entram na lista Avulsas e tocam já no AUTO MIX;
+   - **Um momento do cronograma:** viram músicas por link daquele momento, e você pode usar o **Auto Mix** do momento depois.
+5. Escolha a ordem (a da playlist ou embaralhada), o que fazer no fim (parar, repetir ou seguir o cronograma) e o tamanho da passagem.
+6. Toque em **Tocar no Auto Mix**. As músicas tocam uma depois da outra, com passagem automática entre os decks.
+
+Bom saber:
+- A playlist precisa ser **pública** ou **não listada**. Playlists privadas não abrem fora da sua conta.
+- Sem a chave da API do YouTube (fica na janela do **Deezer**, no modo DJ), o app lê até **200** vídeos. Com a chave, lê até 500.
+- O YouTube não deixa o app ler o áudio dos vídeos. Por isso a passagem é **por volume** (crossfade), sem casar o BPM. Para mixar com BPM sincronizado, use arquivos.
+- Vídeos que o dono não deixa tocar fora do YouTube são **pulados sozinhos**, sem deixar a pista em silêncio.
+- Vídeos que já estão nos decks não são duplicados.
+- Anúncios do YouTube podem aparecer, e é preciso internet durante o evento.
+
+### Auto Mix inteligente de um momento
+Para momentos com várias músicas (ex.: **Abertura da pista**), toque em **Auto Mix** no cabeçalho do momento. Também dá para fazer no menu **⋯** do momento ou na janela do **Remix**.
+1. O app analisa o BPM e o tom de cada música (alguns segundos na primeira vez) e mostra a ordem que vai tocar.
+2. Escolha a **ordem**:
+   - **Inteligente (BPM e tom):** monta a sequência com as passagens mais fáceis (andamentos próximos e tons que combinam).
+   - **Energia subindo:** começa pela música mais lenta e vai acelerando.
+   - **Como no cronograma** ou **Embaralhar**.
+3. Entre as músicas aparece como será cada passagem: verde = fácil, laranja = BPM ou tom diferente, vermelho = os dois diferentes.
+4. Escolha o que acontece **quando as músicas acabarem** (seguir o cronograma, parar ou repetir) e o **tamanho da passagem**.
+5. Toque em **Começar o Auto Mix**. Os decks abrem com **AUTO MIX** e **Mix PRO** ligados: BPM sincronizado, batidas alinhadas e passagem no início das frases musicais. Se preferir, use **Só preparar nos decks** e dê o play quando quiser.
+- Marque **Salvar esta ordem no cronograma** para o player e o remix seguirem a mesma ordem.
+- Na janela do **Remix**, o botão **Ordem inteligente** reordena as músicas do momento do mesmo jeito.
+- Se os decks já estiverem tocando, as músicas do momento entram depois da que está no ar.
+- **Remix x Auto Mix:** o **Remix** emenda as músicas sozinho no player do cronograma quando chega a vez daquele momento. O **Auto Mix** toca o momento nos decks, quando você mandar, com as formas de onda, os efeitos e o controle manual do modo DJ.
+
+### Tempo da música em tempo real
+- O player mostra **Tocou** (o que já tocou) e **Falta** (o que ainda falta), atualizados 10 vezes por segundo. Embaixo aparece o **Total** do trecho.
+- O tempo conta o trecho marcado: começa em 0:00 no início marcado e termina no ponto final.
+- O **Falta** considera o andamento do remix e fica vermelho e piscando nos últimos 10 segundos.
+- Também aparecem as contagens **⇄ passagem em 0:17** (quando entra a próxima música do remix) e **Entrada da noiva em 0:08** (quando o nome do momento troca sozinho).
+- No celular, o mini player mostra o que tocou e o que falta. Na lista, a música no ar ganha uma etiqueta com o tempo (ex.: 0:38 · -0:07).
+- No **modo palco**, os três tempos aparecem grandes: tocou, total e falta.
+
+### Trocar a música de um momento
+- Cada música dentro de um momento agora tem o botão **Trocar** (lápis). Ele abre a música para trocar o arquivo ou o link, o nome, o trecho (início e fim) ou o momento.
+- O menu **⋯** do momento também lista **Trocar a música** para cada música dele.
+- Ao **adicionar** uma música num momento que já tem música, o app pergunta: **Trocar pela nova** (a antiga sai do momento e a nova fica no lugar dela) ou **Tocar junto** (as duas ficam no momento, para remix ou em sequência).
+- Corrigido: os botões da lista vazia (Montar cronograma, Adicionar manualmente, Pegar links) abriam a mesma janela duas vezes.
+- Se a música estiver tocando quando você troca o arquivo, o arquivo novo entra na próxima vez que ela for carregada.
+
+### Mesma música em vários momentos, sem parar
+Exemplo: a mesma música para **Entrada dos padrinhos**, **Entrada da daminha** e **Entrada da noiva**.
+1. Coloque a música no primeiro momento.
+2. Nos momentos seguintes (sem música), toque em **Mesma do anterior**. Também dá para fazer no menu **⋯** do momento ou em **Editar cronograma → Mesma música**.
+3. Na hora do evento, a música **não para**. Só o nome do momento muda no painel, no modo palco e no telão:
+   - toque em **▶▶ Próximo** para passar para o momento seguinte; ou
+   - marque um tempo em **Trocar o nome do momento sozinho aos** (ex.: 1:32). Dá para ouvir a música ali mesmo e tocar em **Marcar** no ponto certo.
+- **◀◀** volta o nome para o momento anterior, também sem parar o som.
+- Quando a música acaba, o cronograma segue para o próximo momento que tem música própria.
+- O momento encadeado aparece no link dos noivos/debutante como "Continua a música do momento anterior". Se eles mandarem uma música para esse momento, ele passa a ter música própria.
+- A ficha em PDF mostra "(continua a música do momento anterior, sem parar)".
+
+### Remix: várias músicas no mesmo momento, emendadas
+Exemplo: três músicas na **Valsa** ou na **Abertura da pista**, tocando sem pausa, como um DJ.
+1. Adicione as músicas no momento (em **Adicionar**, escolha **Tocar junto**).
+2. Toque em **Emendar** no cabeçalho do momento (ou em **⋯ → Remix**).
+3. Ajuste a ordem com ↑ ↓ e, se quiser, o trecho de cada música em **Trocar / trecho**.
+4. Em cada passagem, escolha o **estilo** e o **tamanho** e toque em **Ouvir a passagem** para conferir antes do evento.
+
+**O que o remix faz sozinho**
+- **Analisa cada música**: BPM, batidas, 1º tempo do compasso, tonalidade e o silêncio do começo e do fim (a análise é a mesma do Mix PRO, fica salva e leva alguns segundos na primeira vez).
+- **Casa o BPM** da música que entra com a que está tocando (até ±8%, ajustável), **sem mudar o tom da voz**.
+- **Alinha batidas e compassos**: a música que entra começa um compasso antes, em silêncio, e é "travada" na batida da que está tocando. Nos testes, a diferença entre as batidas ficou em poucos milissegundos.
+- **Escolhe o ponto certo**: a passagem começa no início de uma frase musical (blocos de 8 ou 16 tempos), perto do fim real da música (ou do ponto final que você marcou).
+- **Escolhe a técnica pelo BPM e pelo tom** (no modo Automático):
+  - BPMs próximos e tons que combinam → **troca de graves**: a nova entra sem grave; no meio da passagem, os graves trocam de lado em uma batida.
+  - BPMs próximos e tons diferentes → **mixagem suave**, mais curta.
+  - BPMs muito diferentes → **eco + corte no compasso**: a que sai vai sumindo no filtro, termina com eco e a nova entra seca no 1º tempo.
+  - Também dá para escolher **Filtro**, **Corte seco no compasso** ou **Só volume**.
+- Depois da passagem, a nova música **volta devagar ao andamento original** (pode desligar em **Ajustes do remix**).
+
+**Durante o evento**
+- **▶▶ Próximo** no meio de uma música do remix faz a passagem **agora**, no próximo compasso.
+- **Pausar** no meio da passagem fica com a música que estava mais alta.
+- **Fade (F)** encerra o momento: a próxima música do remix fica preparada, sem tocar.
+- O painel mostra "⇄ mixando com…" e a lista mostra, entre as músicas, o resumo de cada passagem (ex.: 120 → 124 BPM · ajuste −3,2% · troca de graves · 16 tempos).
+
+**Limites**
+- **Links** (YouTube, Spotify, Drive…) e músicas com **montagem** (introdução, encerramento ou música de fundo) não podem ser analisados. Elas entram direto quando a anterior acaba, **sem pausa**, mas sem casar as batidas.
+- Músicas **sem batida marcada** (só voz e violão, por exemplo) usam a passagem **por volume** (o tempo é ajustável em **Ajustes do remix**).
+- A prévia (**Ouvir a passagem**) precisa dos dois arquivos neste aparelho.
 
 ---
 
