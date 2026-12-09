@@ -1,4 +1,4 @@
-/* Palco Musical — service worker: deixa o app abrir e funcionar sem internet.
+/* Regente Cerimonial — service worker: deixa o app abrir e funcionar sem internet.
    Coloque este arquivo na mesma pasta do index.html. */
 const VERSAO='palco-v13';
 const APP=['./','./index.html'];

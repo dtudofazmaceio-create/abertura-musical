@@ -1,4 +1,4 @@
-# Palco Musical: formaturas, cronograma com horários e remix, console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
+# Regente Cerimonial: formaturas, cronograma com horários e remix, console DJ para iPad, pads de efeitos, controladora, modo offline e Deezer
 
 ## Instalação
 

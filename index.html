@@ -7,12 +7,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Palco Musical">
+<meta name="apple-mobile-web-app-title" content="Regente Cerimonial">
 <meta name="format-detection" content="telephone=no">
 <script>/* aplica o tema antes de desenhar a página (evita piscar) */try{var p=localStorage.getItem('palco_tema')||'auto';var l=location.hash==='#telao'?false:(p==='claro'||(p==='auto'&&matchMedia('(prefers-color-scheme: light)').matches));document.documentElement.dataset.theme=l?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="manifest" id="appManifest">
 <link rel="apple-touch-icon" id="appIcon">
-<title>Palco Musical</title>
+<title>Regente Cerimonial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1678,7 +1678,7 @@ html.touch .modal>.modal-f:last-child,html.touch .modal>form>.modal-f:last-child
     <div class="tb-in">
       <div class="brand" id="brandHome">
         <span class="logo" data-brand-logo="music"><svg class="ic"><use href="#i-music"/></svg></span>
-        <span class="brand-txt"><strong id="brandName">Palco Musical</strong><small id="brandSub">Formaturas, eventos escolares, 15 anos e casamentos</small></span>
+        <span class="brand-txt"><strong id="brandName">Regente Cerimonial</strong><small id="brandSub">Formaturas, eventos escolares, 15 anos e casamentos</small></span>
       </div>
       <div class="tb-ev">
         <button type="button" class="evpick" id="evBtn" title="Ver todos os eventos e trocar (tecla E)" aria-haspopup="dialog">
@@ -1838,7 +1838,7 @@ html.touch .modal>.modal-f:last-child,html.touch .modal>form>.modal-f:last-child
     </div>
 
     <div class="sent" id="pSent" hidden><h3>Enviadas deste aparelho</h3><ul></ul></div>
-    <div class="foot" data-brand-foot="Palco Musical · os arquivos vão direto para o organizador do evento"></div>
+    <div class="foot" data-brand-foot="Regente Cerimonial · os arquivos vão direto para o organizador do evento"></div>
   </div>
 </div>
 
@@ -1869,7 +1869,7 @@ html.touch .modal>.modal-f:last-child,html.touch .modal>form>.modal-f:last-child
     </div>
     <ol class="cli-list" id="cList"><li class="skel">Carregando o cronograma…</li></ol>
     <button class="btn block" id="cAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg>Adicionar outro momento</button>
-    <div class="foot" data-brand-foot="Palco Musical · as músicas vão direto para a equipe de som do evento"></div>
+    <div class="foot" data-brand-foot="Regente Cerimonial · as músicas vão direto para a equipe de som do evento"></div>
   </div>
 </div>
 
@@ -2143,9 +2143,9 @@ function applyBrand(b,{keep=false}={}){
   r.setProperty('--accent-rgb',hexRgb(c).join(','));
   refreshLogos();
   const bn=$('#brandName'),bs=$('#brandSub');
-  if(bn)bn.textContent=marca.nome||'Palco Musical';
+  if(bn)bn.textContent=marca.nome||'Regente Cerimonial';
   if(bs)bs.textContent=marca.slogan||(marca.nome?'Organizador de músicas do evento':'Formaturas, eventos escolares, 15 anos e casamentos');
-  if(!$('#admin').hidden&&!state.badge)document.title=marca.nome||'Palco Musical';
+  if(!$('#admin').hidden&&!state.badge)document.title=marca.nome||'Regente Cerimonial';
   $$('[data-brand-foot]').forEach(el=>el.innerHTML=brandFootHTML(el.dataset.brandFoot));
   if(typeof Player!=='undefined'&&!$('#admin').hidden)paintVidBrand($('#vidWrap'),vidLabels());
   applyBg(marca);
@@ -3067,7 +3067,7 @@ async function enviarSub({P,file,keep,meta,substitui,onProg,partes=null}){
     onProg(.02+done/total*.88,'Preparando arquivo'+lbl+'…');
     const b64=await fileToB64(u.file);
     const name=`${u.k==='main'?'audio':u.k}_${id}.b64`;
-    const g=await ghUpload('/gists','POST',P.t,{description:`[Palco Musical] ${u.k==='main'?'Arquivo':'Montagem ('+u.k+')'}: ${meta.titulo} (${P.e})`,public:false,files:{[name]:{content:b64}}},
+    const g=await ghUpload('/gists','POST',P.t,{description:`[Regente Cerimonial] ${u.k==='main'?'Arquivo':'Montagem ('+u.k+')'}: ${meta.titulo} (${P.e})`,public:false,files:{[name]:{content:b64}}},
       p=>onProg(.02+(done+p*u.file.size)/total*.88,`Enviando${lbl}… ${Math.round((done+p*u.file.size)/total*100)}%`));
     res[u.k]={audioGistId:g.id,audioArquivo:name,mime:u.file.type||mimeOf(u.file),nomeArquivo:u.file.name,tamanho:u.file.size};
     done+=u.file.size;
@@ -3173,7 +3173,7 @@ let pushT=null;
 function pushMeta(ev=state.evento,now=false){
   if(!ev?.gistId||!state.token)return Promise.resolve();
   clearTimeout(pushT);
-  const run=()=>gh(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}}).catch(e=>toast('Não foi possível atualizar o cronograma no GitHub: '+esc(e.message),'warn',6000));
+  const run=()=>gh(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Regente Cerimonial] Evento: ${ev.nome}`,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}}).catch(e=>toast('Não foi possível atualizar o cronograma no GitHub: '+esc(e.message),'warn',6000));
   if(now)return run();
   return new Promise(r=>{pushT=setTimeout(()=>run().then(r),1200)});
 }
@@ -3375,7 +3375,7 @@ function notifyNew(list,trocas=new Set()){
   });
   if(!Player.playing)chime(); // nunca toca o aviso por cima de uma apresentação
   if(document.hidden){
-    state.badge+=list.length;document.title=`(${state.badge}) ${marca.nome||'Palco Musical'}`;
+    state.badge+=list.length;document.title=`(${state.badge}) ${marca.nome||'Regente Cerimonial'}`;
     if('Notification'in window&&Notification.permission==='granted'){
       try{new Notification(list.length>1?`${list.length} músicas recebidas`:'Música recebida',{body:list.map(m=>`${cueOf(m)}${isCer()?' — '+m.titulo:''}`).join('\n'),tag:'palco'})}catch{}
     }
@@ -3574,7 +3574,7 @@ const Player={
     if(this.isClip())await new Promise(r=>{const c=this.clip;if(c.readyState>0)return r();c.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,4000)});
     if(this.parts.trilha){this.bg.src=this.parts.trilha;await this.seekTo(this.mt.trilha.inicio||0,this.bg)}
     Telao.sendLoad();
-    if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:isCer()?cueOf(m):m.titulo,artist:descOf(m),album:state.evento?.nome||'Palco Musical'})}catch{}}
+    if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:isCer()?cueOf(m):m.titulo,artist:descOf(m),album:state.evento?.nome||'Regente Cerimonial'})}catch{}}
     if(autoplay)await this.play();else{this.setK(1);this.ui();this.onTime()}
     renderList();
     Remix.aoCarregar(m);
@@ -5298,7 +5298,7 @@ function openEventForm(ev=null){
 }
 
 async function criarGistEvento(ev){
-  const r=await gh('/gists',{method:'POST',body:{description:`[Palco Musical] Evento: ${ev.nome}`,public:false,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
+  const r=await gh('/gists',{method:'POST',body:{description:`[Regente Cerimonial] Evento: ${ev.nome}`,public:false,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
   return r.data.id;
 }
 async function ativarEnvios(){
@@ -5364,7 +5364,7 @@ async function pushEstado(ev){
   const est={app:'palco-musical',tipo:'estado',v:1,atualizadoEm:agoraISO(),
     ev:{...evSyncObj(ev),atualizadoEm:ev.atualizadoEm||ev.criadoEm||''},
     musicas:Object.fromEntries(mus.filter(m=>!rem.has(m.id)).map(m=>[m.id,{...mSyncObj(m),atualizadoEm:m.atualizadoEm||m.recebidoEm||''}]))};
-  await ghRetry(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'estado.json':{content:JSON.stringify(est)},'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
+  await ghRetry(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Regente Cerimonial] Evento: ${ev.nome}`,files:{'estado.json':{content:JSON.stringify(est)},'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
   if(state.evento?.id===ev.id)Sync.etag=null;
 }
 /* aplica o que outro aparelho mudou (vale o mais recente, por música e por evento) */
@@ -5494,7 +5494,7 @@ async function subirManual(m){
     const up=async(blob,nome,key)=>{
       if(blob.size>MAX_MB*1048576)return null;
       const b64=await fileToB64(blob);const arq=`${key}_${m.id}.b64`;
-      const g=await ghUpload('/gists','POST',P.t,{description:`[Palco Musical] Arquivo (painel): ${m.titulo} (${P.e})`,public:false,files:{[arq]:{content:b64}}},()=>{});
+      const g=await ghUpload('/gists','POST',P.t,{description:`[Regente Cerimonial] Arquivo (painel): ${m.titulo} (${P.e})`,public:false,files:{[arq]:{content:b64}}},()=>{});
       return{audioGistId:g.id,audioArquivo:arq,mime:blob.type||'audio/mpeg',nomeArquivo:nome||m.titulo,tamanho:blob.size};
     };
     let grande=false;
@@ -5595,7 +5595,7 @@ async function importarBackup(file){
   let h;
   try{
     const head=await file.slice(0,17).text();
-    if(!head.startsWith('PALCO1\n'))throw new Error('Este arquivo não é um backup do Palco Musical (.palco).');
+    if(!head.startsWith('PALCO1\n'))throw new Error('Este arquivo não é um backup do Regente Cerimonial (.palco).');
     const len=parseInt(head.slice(7,17),10);
     h=JSON.parse(await file.slice(17,17+len).text());h._base=17+len;
     if(h.tipo!=='backup')throw new Error('Backup inválido.');
@@ -5692,7 +5692,7 @@ function fotoPicker(host,{atualUrl=null,rotulo='Foto do casal'}={}){
 }
 async function subirFoto(blob,token,rotulo){
   const b64=await fileToB64(blob),arq=`foto_${uid()}.b64`;
-  const g=await ghUpload('/gists','POST',token,{description:`[Palco Musical] Foto: ${rotulo}`,public:false,files:{[arq]:{content:b64}}},()=>{});
+  const g=await ghUpload('/gists','POST',token,{description:`[Regente Cerimonial] Foto: ${rotulo}`,public:false,files:{[arq]:{content:b64}}},()=>{});
   return{gistId:g.id,arquivo:arq,mime:'image/jpeg',at:agoraISO()};
 }
 /* busca a foto (com cache no aparelho) */
@@ -5767,7 +5767,7 @@ async function gerarFichaPDF({ev,grupos,nomeArquivo,fotoBlob=null}){
   let xTxt=M;
   if(lg){const h=18,w=Math.min(56,h*lg.w/lg.h);doc.addImage(lg.data,'PNG',M,y,w,w*lg.h/lg.w>h?h:w*lg.h/lg.w);xTxt=M+w+6}
   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(30,30,30);
-  doc.text(pdfTxt(marca.nome||'Palco Musical'),xTxt,y+6);
+  doc.text(pdfTxt(marca.nome||'Regente Cerimonial'),xTxt,y+6);
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110,110,110);
   const cont=[marca.whatsapp&&('WhatsApp '+marca.whatsapp),marca.instagram&&('@'+String(marca.instagram).replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/.*$/,'')),marca.site,marca.email].filter(Boolean).map(pdfTxt).join('   •   ');
   if(marca.slogan)doc.text(pdfTxt(marca.slogan),xTxt,y+11);
@@ -6420,8 +6420,8 @@ async function _updateAppIdentity(){
   const c2=document.createElement('canvas');c2.width=c2.height=180;c2.getContext('2d').drawImage(c,0,0,180,180);
   $('#appIcon').href=c2.toDataURL('image/png');
   const cli=!$('#cli').hidden||!$('#reg').hidden||!$('#prof').hidden;
-  const nome=(cli?($('#cEvento')?.textContent||$('#pEvento')?.textContent||'Evento'):'')||marca.nome||'Palco Musical';
-  const appName=cli?`${nome}`:(marca.nome||'Palco Musical');
+  const nome=(cli?($('#cEvento')?.textContent||$('#pEvento')?.textContent||'Evento'):'')||marca.nome||'Regente Cerimonial';
+  const appName=cli?`${nome}`:(marca.nome||'Regente Cerimonial');
   const man={name:appName,short_name:appName.length>14?appName.slice(0,14).trim():appName,start_url:cli?location.href:baseUrl(),scope:baseUrl().replace(/[^/]*$/,''),
     display:'standalone',orientation:'any',background_color:'#0c0e1a',theme_color:'#0c0e1a',
     icons:[{src:png,sizes:'512x512',type:'image/png',purpose:'any'},{src:png,sizes:'192x192',type:'image/png',purpose:'any'}]};
@@ -6487,7 +6487,7 @@ async function initAdmin(){
   $('#stBar').onclick=e=>{if(!Player.cur||!Player.a.duration)return;const r=e.currentTarget.getBoundingClientRect();const{ini,end}=Player.bounds();Player.a.currentTime=Math.min(end-0.15,ini+(e.clientX-r.left)/r.width*(end-ini));Player.fadeInOn=false};
   window.addEventListener('online',()=>Sync.tick(true));
   window.addEventListener('offline',()=>setSync('off'));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(state.token)pullWorkspace().catch(()=>{});state.badge=0;document.title=marca.nome||'Palco Musical';Sync.tick();requestWake()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(state.token)pullWorkspace().catch(()=>{});state.badge=0;document.title=marca.nome||'Regente Cerimonial';Sync.tick();requestWake()}});
   window.addEventListener('beforeunload',e=>{if(Player.playing||DJ.tocando?.()){e.preventDefault();e.returnValue=''}});
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   Inbox.start();
@@ -6972,7 +6972,7 @@ async function initCli(P){
 async function ensureInbox(){
   let id=await DB.cfg('inboxGistId');
   if(id){try{await gh(`/gists/${id}`);return id}catch(e){if(e.status!==404)throw e}}
-  const r=await gh('/gists',{method:'POST',body:{description:'[Palco Musical] Cadastros de eventos feitos por clientes',public:false,files:{'cadastros.json':{content:JSON.stringify({app:'palco-musical',tipo:'caixa-de-cadastros',v:1})},'marca.json':{content:JSON.stringify(publicBrand())}}}});
+  const r=await gh('/gists',{method:'POST',body:{description:'[Regente Cerimonial] Cadastros de eventos feitos por clientes',public:false,files:{'cadastros.json':{content:JSON.stringify({app:'palco-musical',tipo:'caixa-de-cadastros',v:1})},'marca.json':{content:JSON.stringify(publicBrand())}}}});
   id=r.data.id;await DB.setCfg('inboxGistId',id);Inbox.start();
   return id;
 }
@@ -7072,7 +7072,7 @@ async function initReg(P){
       <p class="err" hidden></p>
       <button class="btn primary block lg" type="submit">${icon('check')}Cadastrar evento</button>
     </form>
-    <div class="foot" data-brand-foot="Palco Musical"></div>
+    <div class="foot" data-brand-foot="Regente Cerimonial"></div>
   </div>`;
   refreshLogos();$$('[data-brand-foot]',root).forEach(el=>el.innerHTML=brandFootHTML(el.dataset.brandFoot));
   gh(`/gists/${P.i}`,{token:P.t}).then(r=>readGistFile(r.data.files['marca.json'])).then(t=>applyBrand(JSON.parse(t))).catch(()=>{})
@@ -7107,7 +7107,7 @@ async function initReg(P){
     try{
       setProg(prog,.2,'Criando o evento…');
       const meta={app:'palco-musical',v:2,nome,data:v('data'),hora:v('hora'),local:v('local'),tipo,homenageados:v('hom'),momentos,formatura,marca:{...publicBrand()},cliente,criadoPeloCliente:true};
-      const g=await gh('/gists',{method:'POST',token:P.t,body:{description:`[Palco Musical] Evento: ${nome}`,public:false,files:{'evento.json':{content:JSON.stringify(meta,null,1)}}}});
+      const g=await gh('/gists',{method:'POST',token:P.t,body:{description:`[Regente Cerimonial] Evento: ${nome}`,public:false,files:{'evento.json':{content:JSON.stringify(meta,null,1)}}}});
       setProg(prog,.7,'Avisando a equipe do evento…');
       const gid=g.data.id;
       await ghRetry(`/gists/${P.i}`,{method:'PATCH',token:P.t,body:{files:{[`ev_${gid}.json`]:{content:JSON.stringify({gistId:gid,nome,tipo,homenageados:v('hom'),data:v('data'),local:v('local'),cliente,criadoEm:new Date().toISOString()},null,1)}}}});
@@ -8819,7 +8819,7 @@ const Remix={
     if(urlVelho)URL.revokeObjectURL(urlVelho);
     P.markPlayed(A);
     P.watch();renderList();P.ui();Telao.sendLoad();
-    if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:P.cue(),artist:descOf(P.cur),album:state.evento?.nome||'Palco Musical'})}catch{}}
+    if('mediaSession'in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:P.cue(),artist:descOf(P.cur),album:state.evento?.nome||'Regente Cerimonial'})}catch{}}
     /* volta devagar ao andamento original da música que entrou */
     const c=this.cfg(P.cur),from=B.playbackRate;
     if(c.voltar&&Math.abs(from-1)>.002){
@@ -10436,7 +10436,7 @@ exportarBackup=async function({eventoId=null,arquivos=true}={}){
     let h;
     try{
       const head=await file.slice(0,17).text();
-      if(!head.startsWith('PALCO1\n'))throw new Error('Este arquivo não é um backup do Palco Musical (.palco).');
+      if(!head.startsWith('PALCO1\n'))throw new Error('Este arquivo não é um backup do Regente Cerimonial (.palco).');
       const len=parseInt(head.slice(7,17),10);
       h=JSON.parse(await file.slice(17,17+len).text());h._base=17+len;
       if(h.tipo!=='backup')throw new Error('Backup inválido.');
