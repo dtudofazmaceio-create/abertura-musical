@@ -3117,7 +3117,7 @@ function sorted(){
 }
 /* Rótulos: no cerimonial o destaque é o momento; no escolar é a música */
 const cueOf=m=>isCer()?(momentoDe(m)?.nome||m.momentoNome||'Sem momento'):m.titulo+(m.artista?' — '+m.artista:'');
-const descOf=m=>isCer()?[m.titulo,m.artista].filter(Boolean).join(' — '):`${m.turma} · ${m.professora}`;
+const descOf=m=>isCer()?[m.titulo,m.artista].filter(Boolean).join(' — '):[m.turma,m.professora].filter(Boolean).join(' · ')||'Sem turma';
 
 async function loadMusicas(){
   state.musicas=state.evento?await DB.byIndex('musicas','eventoId',state.evento.id):[];
@@ -4312,10 +4312,10 @@ const Stage={
     const m=Player.cur,sg=Player.seguinte();
     $('#stEvent').textContent=state.evento?.nome||'';
     $('#stTitle').textContent=m?Player.cue():'Nenhuma música carregada';
-    $('#stSub').textContent=m?(isCer()?descOf(m):`${m.turma} · Prof. ${m.professora}`):'';
+    $('#stSub').textContent=m?(isCer()?descOf(m):[m.turma,m.professora&&'Prof. '+m.professora].filter(Boolean).join(' · ')):'';
     $('#stCut').textContent=m?[Player.phase!=='main'?FASE[Player.phase]:'',trechoTxt(m)?'✂ '+trechoTxt(m):'',Player.mt?'montagem':''].filter(Boolean).join(' · '):'';
     $('#stObs').textContent=m?.obs||'';
-    $('#stNext').textContent=sg?(sg.mo?`${sg.cue} — ${sg.desc}`:`${sg.cue}${isCer()?' — '+sg.m.titulo:' · '+sg.m.turma}`):'—';
+    $('#stNext').textContent=sg?(sg.mo?`${sg.cue} — ${sg.desc}`:`${sg.cue}${isCer()?' — '+sg.m.titulo:(sg.m.turma?' · '+sg.m.turma:'')}`):'—';
     $('#stPlayIc').innerHTML=`<use href="#i-${Player.playing?'pause':'play'}"/>`;
     this.placeVideo();
     this.tick();
@@ -4522,7 +4522,7 @@ function songRow(m,{pos=0,compact=false,inMoment=false,drag=false}={}){
     l2=[`<b>${esc(m.titulo)}</b>${m.artista?' — '+esc(m.artista):''}`,m.duracao?fmt(m.duracao):'',tr?`<span class="cut">✂ ${esc(tr)}</span>`:''].filter(Boolean).join(' · ');
   }else{
     l1=`${esc(m.titulo)}${m.artista?`<span class="ar"> — ${esc(m.artista)}</span>`:''}`;
-    l2=[`<b>${esc(m.turma)}</b>`,esc(m.professora),m.duracao?fmt(m.duracao):'',tr?`<span class="cut">✂ ${esc(tr)}</span>`:''].filter(Boolean).join(' · ');
+    l2=[m.turma?`<b>${esc(m.turma)}</b>`:'',esc(m.professora),m.duracao?fmt(m.duracao):'',tr?`<span class="cut">✂ ${esc(tr)}</span>`:''].filter(Boolean).join(' · ')||'&nbsp;';
   }
   const tag=inMoment?'div':'li';
   return`<${tag} class="song ${compact?'compact':''} st-${m.status} ${isCur?'is-current':''} ${state.novos.has(m.id)?'is-new':''}" data-id="${m.id}" ${drag?`data-drag="${m.id}" draggable="true"`:''}>
@@ -4882,7 +4882,7 @@ async function downloadAudio(m){
   const blob=await DB.get('audios',m.id);if(!blob)return toast('Áudio não encontrado.','err');
   const ext=(m.nomeArquivo&&m.nomeArquivo.includes('.'))?m.nomeArquivo.split('.').pop():({'audio/mpeg':'mp3','audio/mp4':'m4a','audio/ogg':'ogg','audio/wav':'wav','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'}[blob.type]||'mp3');
   const n=String(sorted().findIndex(x=>x.id===m.id)+1).padStart(2,'0');
-  const name=(isCer()?`${n} - ${cueOf(m)} - ${m.titulo}`:`${n} - ${m.turma} - ${m.titulo}`).replace(/[\\/:*?"<>|]/g,'')+'.'+ext;
+  const name=(isCer()?`${n} - ${cueOf(m)} - ${m.titulo}`:[n,m.turma,m.titulo].filter(Boolean).join(' - ')).replace(/[\\/:*?"<>|]/g,'')+'.'+ext;
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
 }
 
@@ -5022,7 +5022,7 @@ async function baixarCortado(m){
 async function deleteSong(m){
   const ev=state.evento;
   const viaLink=m.origem==='link'&&ev.gistId&&state.token;
-  const r=await confirmDialog(`A música <b>${esc(m.titulo)}</b> (${esc(isCer()?cueOf(m):m.turma)}) será removida deste evento.${isCer()?' O momento continua no cronograma.':''}`,{title:'Excluir música',ok:'Excluir',danger:true,check:viaLink?{label:'Apagar também o arquivo enviado no GitHub',checked:true}:null});
+  const r=await confirmDialog(`A música <b>${esc(m.titulo)}</b>${isCer()||m.turma?` (${esc(isCer()?cueOf(m):m.turma)})`:''} será removida deste evento.${isCer()?' O momento continua no cronograma.':''}`,{title:'Excluir música',ok:'Excluir',danger:true,check:viaLink?{label:'Apagar também o arquivo enviado no GitHub',checked:true}:null});
   if(!(viaLink?r.ok:r))return;
   if(Player.cur?.id===m.id){Player.pauseAll();Remix.reset();Player.freeParts();Player.a.removeAttribute('src');Player.cur=null;Player.mt=null}
   await removeLocal(m);
@@ -5036,20 +5036,38 @@ async function deleteSong(m){
   }
 }
 
+/* Cadastro direto: o nome da música vem do arquivo (ou do vídeo do YouTube) */
+const FORMA_KEY='palco_forma_cadastro';
+const tituloDoArquivo=n=>String(n||'').replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/\s+/g,' ').trim()||'Música sem nome';
+async function tituloDoLink(l){
+  if(l.tipo==='youtube'){
+    const it={id:l.id,titulo:'',canal:''};
+    await Promise.race([YTPlaylist.titulos([it]).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
+    if(it.titulo)return separarTituloYT(it.titulo,it.canal);
+  }
+  if(l.tipo==='stream'&&l.nome!=='Google Drive'){let n='';try{n=decodeURIComponent(new URL(l.url).pathname.split('/').pop())}catch{}if(n)return{titulo:tituloDoArquivo(n),artista:''}}
+  return{titulo:`Música do ${l.nome}`,artista:''};
+}
+
 function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
   const isNew=!m,cer=isCer(),ev=state.evento;
   const selMom=(m?.momentoId)||momentoId||'';
+  let forma='completo';if(isNew)try{if(localStorage.getItem(FORMA_KEY)==='direto')forma='direto'}catch{}
+  /* música cadastrada sem professora/turma continua podendo ser editada sem elas */
+  const profOpc=!isNew&&!m.professora,turmaOpc=!isNew&&!m.turma;
   let af=null,mv=null,salvo=false;
   openModal(`${modalHead(isNew?'Adicionar música':'Editar música',isNew?'Para músicas que chegaram por outro meio (WhatsApp, pen drive…).':'Ajuste os dados, o trecho (início/fim) ou troque o arquivo.')}
     <form id="sf" class="stack">
+      ${isNew?`<div class="field"><span>Forma de cadastro</span><div class="seg sf-seg"><label><input type="radio" name="forma" value="completo" ${forma==='completo'?'checked':''}><span>${icon('edit')}Completo</span></label><label><input type="radio" name="forma" value="direto" ${forma==='direto'?'checked':''}><span>${icon('upload')}Direto (só o arquivo)</span></label></div>
+        <small class="hint" id="sfFormaTxt" hidden>Anexe o arquivo ou cole o link e toque em Adicionar. O nome da música é preenchido sozinho e dá para editar depois.</small></div>`:''}
       ${cer?`<label class="field"><span>Momento *</span><select name="momento">${(ev.momentos||[]).map(mo=>`<option value="${mo.id}" ${selMom===mo.id?'selected':''}>${esc(mo.nome)}</option>`).join('')}<option value="" ${selMom&&ev.momentos.some(x=>x.id===selMom)?'':'selected'}>— sem momento —</option></select></label>
         ${isNew?`<div class="field sf-modo" id="sfModo" hidden><span>Este momento já tem música</span>
           <div class="seg sf-seg"><label><input type="radio" name="modo" value="substituir" ${modo!=='junto'?'checked':''}><span>${icon('refresh')}Trocar pela nova</span></label><label><input type="radio" name="modo" value="junto" ${modo==='junto'?'checked':''}><span>${icon('plus')}Tocar junto (remix / sequência)</span></label></div>
           <small class="hint" id="sfModoTxt"></small></div>`:''}`
-        :`<div class="grid2">
-          <label class="field"><span>Professora *</span><input name="professora" value="${esc(m?.professora)}"></label>
-          <label class="field"><span>Turma *</span><input name="turma" value="${esc(m?.turma)}"></label></div>`}
-      <div class="grid2">
+        :`<div class="grid2" id="sfTurma">
+          <label class="field" data-completo><span>Professora${profOpc?'':' *'}</span><input name="professora" value="${esc(m?.professora)}"></label>
+          <label class="field"><span id="sfTurmaL">Turma${turmaOpc?'':' *'}</span><input name="turma" value="${esc(m?.turma)}"></label></div>`}
+      <div class="grid2" data-completo>
         <label class="field"><span>Música *</span><input name="titulo" value="${esc(m?.titulo)}"></label>
         <label class="field"><span>Artista</span><input name="artista" value="${esc(m?.artista)}"></label>
       </div>
@@ -5060,6 +5078,11 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
       <div class="modal-f"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" type="submit">${icon('check')}${isNew?'Adicionar':'Salvar'}</button></div>
     </form>`,
   {wide:true,onClose:()=>{af?.destroy();if(salvo&&depois)setTimeout(depois,220)},onMount:(md,close)=>{
+    /* forma de cadastro: completo ou direto (só o arquivo) */
+    const ehDireto=()=>isNew&&$('[name=forma]:checked',md)?.value==='direto';
+    const doForma=()=>{const d=ehDireto();$$('[data-completo]',md).forEach(x=>x.hidden=d);$('#sfFormaTxt',md).hidden=!d;
+      const tl=$('#sfTurmaL',md);if(tl)tl.textContent=d?'Turma (opcional)':'Turma *';$('#sfErr',md).hidden=true};
+    if(isNew){$$('[name=forma]',md).forEach(x=>x.addEventListener('change',()=>{doForma();try{localStorage.setItem(FORMA_KEY,ehDireto()?'direto':'completo')}catch{}}));doForma()}
     /* adicionar num momento que já tem música: trocar a atual ou tocar junto */
     const modoBox=$('#sfModo',md),selM=$('[name=momento]',md);
     const doMom=()=>{if(!modoBox)return;const ms=state.musicas.filter(x=>x.momentoId===selM.value);modoBox.hidden=!ms.length;
@@ -5085,8 +5108,9 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
       const err=$('#sfErr',md);err.hidden=true;
       const fail=msg=>{err.innerHTML=icon('alert')+esc(msg);err.hidden=false};
       const v=k=>(f.elements[k]?.value||'').trim();
-      if(!v('titulo'))return fail('Informe o nome da música.');
-      if(!cer&&(!v('professora')||!v('turma')))return fail('Preencha professora e turma.');
+      const direto=ehDireto();
+      if(!direto&&!v('titulo'))return fail('Informe o nome da música.');
+      if(!direto&&!cer&&((!profOpc&&!v('professora'))||(!turmaOpc&&!v('turma'))))return fail('Preencha professora e turma.');
       if(isNew&&!af.file&&!af.link)return fail('Escolha o arquivo ou cole o link da música/vídeo.');
       const ve=af.validate();if(ve)return fail(ve);
       const useMv=mv&&!$('#sfMont',md).hidden;
@@ -5094,7 +5118,8 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
       const btn=$('[type=submit]',f);btn.disabled=true;
       try{
         const x=m||{id:uid(),eventoId:ev.id,origem:'manual',recebidoEm:new Date().toISOString(),ordem:state.musicas.reduce((a,y)=>Math.max(a,y.ordem||0),0)+1,status:'pronta',duracao:0};
-        Object.assign(x,{titulo:v('titulo'),artista:v('artista'),obs:v('obs')});
+        const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?{titulo:tituloDoArquivo(af.file.name),artista:''}:await tituloDoLink(af.link);
+        Object.assign(x,{titulo:nomes.titulo,artista:nomes.artista||'',obs:v('obs')});
         let trocar=[];
         if(cer){
           x.momentoId=v('momento');const moX=(ev.momentos||[]).find(mo=>mo.id===x.momentoId);x.momentoNome=moX?.nome||'';
@@ -5103,7 +5128,7 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
           if(moX?.continua){delete moX.continua;delete moX.aPartir;delete moX.aPartirId;await saveEvento(ev);pushMeta(ev);toast(`<b>${esc(moX.nome)}</b> agora tem música própria (deixou de continuar a anterior).`,'info',5000)}
           if(trocar.length)x.ordem=Math.min(...trocar.map(y=>y.ordem||0));
         }
-        else{x.professora=v('professora');x.turma=v('turma')}
+        else{x.professora=direto?'':v('professora');x.turma=v('turma')}
         const tv=af.values();if(tv)Object.assign(x,tv);
         if(af.file){
           const blob=new Blob([af.file],{type:mimeOf(af.file)});
