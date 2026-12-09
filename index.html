@@ -3153,11 +3153,27 @@ async function removeLocal(m){
 /* Metadados do evento publicados no Gist (cronograma lido pelo link do cliente) */
 const metaJSON=ev=>JSON.stringify({app:'palco-musical',v:2,nome:ev.nome,data:ev.data||'',hora:ev.hora||'',local:ev.local||'',endereco:ev.endereco||'',obsEvento:ev.obsEvento||'',
   foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome,continua,dur,resp,hora,semMusica,roteiro},i)=>{const o={id,nome};if(continua&&i)o.continua=true;if(+dur>0)o.dur=+dur;if(resp)o.resp=resp;if(hora)o.hora=hora;if(semMusica)o.semMusica=true;if(roteiro)o.roteiro=roteiro;return o}),formatura:ev.formatura||null,marca:publicBrand(),cliente:ev.cliente||null,soDireto:!!ev.soDireto},null,1);
+/* formas de envio liberadas aos clientes: em arquivo próprio, para um aparelho com versão antiga do app não apagar a escolha */
+const REGRA_FILE='envio.json';
+const regraJSON=ev=>JSON.stringify({app:'palco-musical',tipo:'envio',soDireto:!!ev.soDireto});
+async function lerSoDireto(files){
+  for(const n of[REGRA_FILE,'evento.json'])try{if(files?.[n]){const j=JSON.parse(await readGistFile(files[n]));if(typeof j.soDireto==='boolean')return j.soDireto}}catch{}
+  return false;
+}
+/* página do cliente aberta: confere a regra ao voltar para ela e a cada 20 s (se nada mudou, o GitHub responde 304) */
+function vigiarRegra(P,aplicar){
+  let etag=null,busy=false;
+  const ver=async()=>{
+    if(busy||document.hidden||!navigator.onLine)return;busy=true;
+    try{const x=await gh(`/gists/${P.g}`,{token:P.t,etag});if(!x.notModified){etag=x.etag;aplicar(await lerSoDireto(x.data.files))}}catch{}finally{busy=false}
+  };
+  document.addEventListener('visibilitychange',ver);window.addEventListener('focus',ver);window.addEventListener('pageshow',ver);setInterval(ver,20000);
+}
 let pushT=null;
 function pushMeta(ev=state.evento,now=false){
   if(!ev?.gistId||!state.token)return Promise.resolve();
   clearTimeout(pushT);
-  const run=()=>gh(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'evento.json':{content:metaJSON(ev)}}}}).catch(e=>toast('Não foi possível atualizar o cronograma no GitHub: '+esc(e.message),'warn',6000));
+  const run=()=>gh(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}}).catch(e=>toast('Não foi possível atualizar o cronograma no GitHub: '+esc(e.message),'warn',6000));
   if(now)return run();
   return new Promise(r=>{pushT=setTimeout(()=>run().then(r),1200)});
 }
@@ -5282,7 +5298,7 @@ function openEventForm(ev=null){
 }
 
 async function criarGistEvento(ev){
-  const r=await gh('/gists',{method:'POST',body:{description:`[Palco Musical] Evento: ${ev.nome}`,public:false,files:{'evento.json':{content:metaJSON(ev)}}}});
+  const r=await gh('/gists',{method:'POST',body:{description:`[Palco Musical] Evento: ${ev.nome}`,public:false,files:{'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
   return r.data.id;
 }
 async function ativarEnvios(){
@@ -5348,7 +5364,7 @@ async function pushEstado(ev){
   const est={app:'palco-musical',tipo:'estado',v:1,atualizadoEm:agoraISO(),
     ev:{...evSyncObj(ev),atualizadoEm:ev.atualizadoEm||ev.criadoEm||''},
     musicas:Object.fromEntries(mus.filter(m=>!rem.has(m.id)).map(m=>[m.id,{...mSyncObj(m),atualizadoEm:m.atualizadoEm||m.recebidoEm||''}]))};
-  await ghRetry(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'estado.json':{content:JSON.stringify(est)},'evento.json':{content:metaJSON(ev)}}}});
+  await ghRetry(`/gists/${ev.gistId}`,{method:'PATCH',body:{description:`[Palco Musical] Evento: ${ev.nome}`,files:{'estado.json':{content:JSON.stringify(est)},'evento.json':{content:metaJSON(ev)},[REGRA_FILE]:{content:regraJSON(ev)}}}});
   if(state.evento?.id===ev.id)Sync.etag=null;
 }
 /* aplica o que outro aparelho mudou (vale o mais recente, por música e por evento) */
@@ -6501,9 +6517,10 @@ async function initProf(P){
   const ehDireto=()=>soDireto||f.elements.forma.value==='direto';
   const doForma=()=>{const d=ehDireto();$('#pForma').hidden=soDireto;$$('[data-completo]',f).forEach(x=>x.hidden=d);$('#pTurmaL').textContent=d?'Turma (opcional)':'Turma *';err.hidden=true};
   $$('[name=forma]',f).forEach(x=>x.addEventListener('change',doForma));doForma();
-  gh(`/gists/${P.g}`,{token:P.t}).then(r=>readGistFile(r.data.files['evento.json'])).then(t=>{const m=JSON.parse(t);soDireto=!!m.soDireto;doForma();if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
+  gh(`/gists/${P.g}`,{token:P.t}).then(async r=>{soDireto=await lerSoDireto(r.data.files);doForma();return readGistFile(r.data.files['evento.json'])}).then(t=>{const m=JSON.parse(t);if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
       if(m.data){evP.data=m.data;$('#pData').textContent=fmtDate(m.data);renderPrazoBanner(evP,{prof:true})}}).catch(()=>{})
     .finally(()=>boasVindas(evP,{prof:true}));
+  vigiarRegra(P,v=>{if(v!==soDireto){soDireto=v;doForma()}});
   let af=audioField($('#pAudio'));
   const showErr=m=>{err.innerHTML=icon('alert')+`<span>${m}</span>`;err.hidden=false;err.scrollIntoView({behavior:'smooth',block:'center'})};
 
@@ -6754,6 +6771,7 @@ async function initCli(P){
       const r=await gh(`/gists/${P.g}`,{token:P.t});
       const files=r.data.files||{};
       let meta={};try{meta=JSON.parse(await readGistFile(files['evento.json']))}catch{}
+      C.soDireto=await lerSoDireto(files);
       if(meta.marca)applyBrand(meta.marca);
       /* dados editados pelo cliente que a equipe ainda não aplicou valem por cima */
       let dc=null;try{if(files['dados_cliente.json'])dc=JSON.parse(await readGistFile(files['dados_cliente.json']))}catch{}
@@ -6858,12 +6876,12 @@ async function initCli(P){
 
   function openCliEditor(mo,sub){
     let af=null,mv=null;
-    const soDireto=!!C.meta?.soDireto;
+    let soDireto=!!C.soDireto;
     const posOpts=`<option value="">No início do cronograma</option>${C.momentos.map((m,i)=>`<option value="${m.id}" ${i===C.momentos.length-1?'selected':''}>Depois de: ${esc(m.nome)}</option>`).join('')}`;
     openModal(`${modalHead(mo.novo?'Novo momento':esc(mo.nome),sub?'Troque a música ou ajuste exatamente onde ela começa e termina.':'Escolha a música deste momento e, se quiser, marque o trecho que deve tocar.')}
       <form id="ce" class="stack">
         ${mo.novo?`<div class="grid2"><label class="field"><span>Nome do momento *</span><input name="momento" placeholder="Ex.: Homenagem à madrinha"></label><label class="field"><span>Posição</span><select name="apos">${posOpts}</select></label></div>`:''}
-        ${!soDireto&&!sub?`<div class="field"><span>Forma de envio</span><div class="seg sf-seg"><label><input type="radio" name="forma" value="completo" checked><span>${icon('edit')}Completo</span></label><label><input type="radio" name="forma" value="direto"><span>${icon('upload')}Direto (só o arquivo)</span></label></div></div>`:''}
+        ${!sub?`<div class="field" data-forma ${soDireto?'hidden':''}><span>Forma de envio</span><div class="seg sf-seg"><label><input type="radio" name="forma" value="completo" checked><span>${icon('edit')}Completo</span></label><label><input type="radio" name="forma" value="direto"><span>${icon('upload')}Direto (só o arquivo)</span></label></div></div>`:''}
         <div class="grid2" data-completo ${soDireto?'hidden':''}>
           <label class="field"><span>Nome da música *</span><input name="titulo" value="${esc(sub?.titulo)}"></label>
           <label class="field"><span>Artista / intérprete</span><input name="artista" value="${esc(sub?.artista)}"></label>
@@ -6893,7 +6911,8 @@ async function initCli(P){
       if(sub&&(sub.video||sub.montagem)&&!mv){$('#ceMont',md).hidden=false;mountMv(sub.montagem||null)}
       const f=$('#ce',md),err=$('.err',md),prog=$('.progress',md);
       const ehDireto=()=>soDireto||f.elements.forma?.value==='direto';
-      $$('[name=forma]',f).forEach(x=>x.addEventListener('change',()=>{$('[data-completo]',f).hidden=ehDireto();err.hidden=true}));
+      const doForma=()=>{soDireto=!!C.soDireto;const fb=$('[data-forma]',f);if(fb)fb.hidden=soDireto;$('[data-completo]',f).hidden=ehDireto();err.hidden=true};
+      $$('[name=forma]',f).forEach(x=>x.addEventListener('change',doForma));C.aoMudarForma=doForma;
       const fail=m=>{err.innerHTML=icon('alert')+`<span>${m}</span>`;err.hidden=false;err.scrollIntoView({behavior:'smooth',block:'nearest'})};
       f.onsubmit=async e=>{
         e.preventDefault();err.hidden=true;
@@ -6940,6 +6959,7 @@ async function initCli(P){
   }
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$$('.modal-back');if(m.length)m[m.length-1]._close()}});
   await load();
+  vigiarRegra(P,v=>{if(v!==C.soDireto){C.soDireto=v;if($('#ce'))C.aoMudarForma?.()}});
   /* a cada acesso: boas-vindas e, em seguida, o alerta do prazo (vindo do cadastro, só o prazo) */
   let deCadastro=false;try{deCadastro=sessionStorage.getItem('palco_bv_reg')==='1';sessionStorage.removeItem('palco_bv_reg')}catch{}
   boasVindas(C.ev||{nome:P.e,tipo:P.k,data:P.d},{soPrazo:deCadastro});
