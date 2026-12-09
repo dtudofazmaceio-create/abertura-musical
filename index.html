@@ -1811,15 +1811,16 @@ html.touch .modal>.modal-f:last-child,html.touch .modal>form>.modal-f:last-child
     <div class="c-prazo" id="pPrazo" hidden></div>
 
     <form id="pForm" class="card prof-card stack" novalidate>
+      <div class="field" id="pForma" hidden><span>Forma de envio</span><div class="seg sf-seg"><label><input type="radio" name="forma" value="completo" checked><span><svg class="ic"><use href="#i-edit"/></svg>Completo</span></label><label><input type="radio" name="forma" value="direto"><span><svg class="ic"><use href="#i-upload"/></svg>Direto (só o arquivo)</span></label></div></div>
       <div class="grid2">
-        <label class="field"><span>Nome da professora *</span><input name="professora" autocomplete="name" required></label>
-        <label class="field"><span>Turma *</span><input name="turma" placeholder="Ex.: 3º ano B" required></label>
+        <label class="field" data-completo hidden><span>Nome da professora *</span><input name="professora" autocomplete="name" required></label>
+        <label class="field"><span id="pTurmaL">Turma (opcional)</span><input name="turma" placeholder="Ex.: 3º ano B" required></label>
       </div>
-      <div class="grid2">
+      <div class="grid2" data-completo hidden>
         <label class="field"><span>Nome da música *</span><input name="titulo" required></label>
         <label class="field"><span>Artista / intérprete</span><input name="artista"></label>
       </div>
-      <label class="field"><span>Posição da turma no cronograma</span><input name="ordem" type="number" min="1" inputmode="numeric" placeholder="Ex.: 4 (opcional)"></label>
+      <label class="field" data-completo hidden><span>Posição da turma no cronograma</span><input name="ordem" type="number" min="1" inputmode="numeric" placeholder="Ex.: 4 (opcional)"></label>
       <div class="field"><span>Arquivo da música ou vídeo * <small class="muted">— depois de escolher, você pode marcar onde começa e termina</small></span><div id="pAudio"></div></div>
       <label class="field"><span>Observações para quem vai tocar</span><textarea name="obs" rows="2" placeholder="Ex.: entrar com a música quando a turma chegar ao centro da quadra"></textarea></label>
       <div class="progress" id="pProg" hidden><div class="bar"></div><span>0%</span></div>
@@ -3151,7 +3152,7 @@ async function removeLocal(m){
 
 /* Metadados do evento publicados no Gist (cronograma lido pelo link do cliente) */
 const metaJSON=ev=>JSON.stringify({app:'palco-musical',v:2,nome:ev.nome,data:ev.data||'',hora:ev.hora||'',local:ev.local||'',endereco:ev.endereco||'',obsEvento:ev.obsEvento||'',
-  foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome,continua,dur,resp,hora,semMusica,roteiro},i)=>{const o={id,nome};if(continua&&i)o.continua=true;if(+dur>0)o.dur=+dur;if(resp)o.resp=resp;if(hora)o.hora=hora;if(semMusica)o.semMusica=true;if(roteiro)o.roteiro=roteiro;return o}),formatura:ev.formatura||null,marca:publicBrand(),cliente:ev.cliente||null},null,1);
+  foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome,continua,dur,resp,hora,semMusica,roteiro},i)=>{const o={id,nome};if(continua&&i)o.continua=true;if(+dur>0)o.dur=+dur;if(resp)o.resp=resp;if(hora)o.hora=hora;if(semMusica)o.semMusica=true;if(roteiro)o.roteiro=roteiro;return o}),formatura:ev.formatura||null,marca:publicBrand(),cliente:ev.cliente||null,soDireto:!!ev.soDireto},null,1);
 let pushT=null;
 function pushMeta(ev=state.evento,now=false){
   if(!ev?.gistId||!state.token)return Promise.resolve();
@@ -3354,7 +3355,7 @@ function chime(){
 function notifyNew(list,trocas=new Set()){
   list.forEach(m=>{
     const t=trocas.has(m.id)?'Música atualizada':'Nova música recebida';
-    toast(`<b>${t}</b><br>${isCer()?esc(cueOf(m))+': ':''}${esc(m.titulo)}${isCer()?'':' — '+esc(m.turma)} <span class="muted">(${esc(m.enviadoPor||m.professora)})</span>`,'new',7000);
+    toast(`<b>${t}</b><br>${isCer()?esc(cueOf(m))+': ':''}${esc(m.titulo)}${isCer()||!m.turma?'':' — '+esc(m.turma)}${m.enviadoPor||m.professora?` <span class="muted">(${esc(m.enviadoPor||m.professora)})</span>`:''}`,'new',7000);
   });
   if(!Player.playing)chime(); // nunca toca o aviso por cima de uma apresentação
   if(document.hidden){
@@ -4457,6 +4458,7 @@ function renderMain(){
         <span class="tipo-tag">${icon(t.icon)}${t.curto||t.nome}${ev.homenageados&&cer?' · '+esc(ev.homenageados):''}</span>
         ${ev.formatura&&t.grupo==='formatura'?`<div class="cli-info fm-info">${formaturaResumo(ev.formatura)?`<span>${icon('cap')}${esc(formaturaResumo(ev.formatura))}</span>`:''}${ev.formatura.formandos?.length?`<span>${icon('users')}<b>${ev.formatura.formandos.length}</b> formando${ev.formatura.formandos.length>1?'s':''} na lista de chamada</span>`:''}${ev.formatura.paraninfo?`<span>Paraninfo(a): <b>${esc(ev.formatura.paraninfo)}</b></span>`:''}</div>`:''}
         ${(()=>{const lim=limiteEvento(ev);return`<div class="cli-info" style="margin-top:10px">${ev.manterSempre?`<span>🛡️ Mantido — não será apagado automaticamente</span>`:lim?`<span>🗑️ Apagado automaticamente em <b>${lim.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b></span>`:`<span>Sem data — não será apagado automaticamente</span>`}<a href="#" data-a="manter">${ev.manterSempre?'Permitir exclusão automática':'Manter este evento'}</a></div>`})()}
+        ${ev.soDireto?`<div class="cli-info"><span>${icon('upload')}Clientes: somente envio direto</span></div>`:''}
         ${ev.cliente?.nome?`<div class="cli-info"><span>${ev.origemCliente?'Cadastrado por':'Cliente'}: <b>${esc(ev.cliente.nome)}</b></span>${ev.cliente.whatsapp?`<a href="${esc(waLink(ev.cliente.whatsapp))}" target="_blank" rel="noopener">${esc(ev.cliente.whatsapp)}</a>`:''}${ev.cliente.email?`<a href="mailto:${esc(ev.cliente.email)}">${esc(ev.cliente.email)}</a>`:''}</div>`:''}
         ${!ev.gistId?`<div class="note warn" style="margin-top:14px">${icon('alert')}<div>Este evento ainda não recebe envios por link. ${state.token?'Ative abaixo.':'Configure o token do GitHub primeiro.'}</div></div>`:''}
         <div class="ev-actions">
@@ -5193,6 +5195,9 @@ function openEventForm(ev=null){
       ${dadosExtrasHTML(ev||{})}
       <div id="efFm" hidden>${formaturaHTML(ev?.formatura||{})}</div>
       <div id="efFoto"></div>
+      <div class="field"><span>Envio de músicas pelos clientes</span>
+        <label class="chk"><input type="checkbox" name="completo" ${ev?.soDireto?'':'checked'}><span>Permitir o cadastro completo (nomes da música, artista, professora…)</span></label>
+        <small class="hint">Desmarcado, quem abrir o link do evento vê somente o envio direto: anexar o arquivo ou colar o link. No seu painel, as duas formas continuam disponíveis.</small></div>
       <div class="field" id="efTpl" hidden><span>Momentos do cronograma (pode mudar depois)</span><div class="tpl" id="efTplL"></div></div>
       ${isNew?`<details class="adv"><summary>Abrir um evento já existente em outro aparelho</summary>
         <label class="field" style="margin-top:10px"><span>ID do Gist do evento</span><input name="gist" placeholder="Ex.: 3f9a1c…"></label>
@@ -5234,7 +5239,7 @@ function openEventForm(ev=null){
       if(!nome&&t.cer&&hom)nome=t.auto(hom);
       const tplSel=$('#efTpl',md).hidden?null:$$('#efTplL input:checked',md).map(momDeChk);
       const fmData=t.grupo==='formatura'?lerFormatura(f):(ev?.formatura||null);
-      const extras=lerDadosExtras(f);
+      const extras=lerDadosExtras(f),soDireto=!f.elements.completo.checked;
       /* foto: envia para a nuvem quando o evento recebe envios por link; senão fica só neste aparelho */
       const salvarFoto=async alvo=>{
         if(fp?.removida){if(alvo.foto?.gistId)gh(`/gists/${alvo.foto.gistId}`,{method:'DELETE'}).catch(()=>{});alvo.foto=null;return}
@@ -5248,13 +5253,13 @@ function openEventForm(ev=null){
       btn.disabled=true;
       try{
         if(isNew){
-          const novo={id:uid(),tipo,homenageados:t.cer?hom:'',nome,data,local,...extras,formatura:fmData,criadoEm:new Date().toISOString(),gistId:'',links:[],removidos:[],momentos:tplSel||[]};
+          const novo={id:uid(),tipo,homenageados:t.cer?hom:'',nome,data,local,...extras,soDireto,formatura:fmData,criadoEm:new Date().toISOString(),gistId:'',links:[],removidos:[],momentos:tplSel||[]};
           if(gistIn){
             if(!state.token)return fail('Configure o token do GitHub para abrir um evento existente.');
             if(state.eventos.some(x=>x.gistId===gistIn))return fail('Este evento já está aberto neste aparelho.');
             const r=await gh(`/gists/${gistIn}`);
             let meta={};try{meta=JSON.parse(await readGistFile(r.data.files['evento.json']))}catch{}
-            Object.assign(novo,{gistId:gistIn,nome:nome||meta.nome||'Evento importado',data:data||meta.data||'',local:local||meta.local||'',tipo:meta.tipo||tipo,homenageados:meta.homenageados||hom,momentos:meta.momentos?.length?meta.momentos:novo.momentos,formatura:limpaFormatura(meta.formatura)||novo.formatura});
+            Object.assign(novo,{gistId:gistIn,soDireto:soDireto||!!meta.soDireto,nome:nome||meta.nome||'Evento importado',data:data||meta.data||'',local:local||meta.local||'',tipo:meta.tipo||tipo,homenageados:meta.homenageados||hom,momentos:meta.momentos?.length?meta.momentos:novo.momentos,formatura:limpaFormatura(meta.formatura)||novo.formatura});
           }else{
             if(!nome)return fail(t.cer?`Informe o ${t.hom.toLowerCase()} ou o nome do evento.`:'Informe o nome do evento.');
             if(state.token)novo.gistId=await criarGistEvento(novo);
@@ -5265,7 +5270,7 @@ function openEventForm(ev=null){
           if(novo.gistId&&!gistIn)setTimeout(openLinks,400);
         }else{
           if(!nome)return fail('Informe o nome do evento.');
-          Object.assign(ev,{nome,data,local,tipo,homenageados:t.cer?hom:'',...extras,formatura:fmData});
+          Object.assign(ev,{nome,data,local,tipo,homenageados:t.cer?hom:'',...extras,soDireto,formatura:fmData});
           if(t.cer)await salvarFoto(ev);
           if(t.cer&&!(ev.momentos||[]).length&&tplSel)ev.momentos=tplSel;
           await saveEvento(ev);pushMeta(ev,true);
@@ -5298,7 +5303,7 @@ async function deleteEvent(){
 /* =========================================================
    NUVEM: sincronização entre aparelhos, limpeza automática e backup
    ========================================================= */
-const EV_SYNC=['curtos','formatura','nome','data','hora','local','endereco','obsEvento','foto','dadosClienteAt','tipo','homenageados','momentos','links','removidos','cliente','manterSempre','origemCliente','criadoEm','ultimaExecucao'];
+const EV_SYNC=['soDireto','curtos','formatura','nome','data','hora','local','endereco','obsEvento','foto','dadosClienteAt','tipo','homenageados','momentos','links','removidos','cliente','manterSempre','origemCliente','criadoEm','ultimaExecucao'];
 const M_SYNC=['linkOrigem','titulo','artista','obs','inicio','fim','fadeIn','fadeOut','momentoId','momentoNome','professora','turma','enviadoPor','ordem','montagem','video','posicaoSugerida','origem','audioGistId','audioArquivo','mime','nomeArquivo','enviadoEm','recebidoEm','soLocal','link'];
 const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r};
 const evSyncObj=ev=>pick(ev,EV_SYNC);
@@ -6114,7 +6119,7 @@ function waMsg(ev,link,prof='',turma=''){
 function waMsgBase(ev,link,prof='',turma=''){
   const dt=ev.data?' ('+ev.data.split('-').reverse().join('/')+')':'';
   if(isCer(ev))return`Olá${prof?', '+prof:''}! ✨\nAqui está o link para enviar as músicas do cerimonial de *${ev.nome}*${dt}:\n\n${link}\n\nEm cada momento você anexa a música e pode marcar exatamente onde ela começa e termina — é assim que ela vai tocar no dia. 🎶`;
-  return`Olá${prof?', '+prof:''}! 🎵\nPara o evento *${ev.nome}*${dt}, envie a música da turma${turma?' *'+turma+'*':''} por este link:\n\n${link}\n\nÉ só preencher os dados, anexar o arquivo e, se quiser, marcar onde a música começa e termina. Obrigado!`;
+  return`Olá${prof?', '+prof:''}! 🎵\nPara o evento *${ev.nome}*${dt}, envie a música da turma${turma?' *'+turma+'*':''} por este link:\n\n${link}\n\nÉ só ${ev.soDireto?'':'preencher os dados, '}anexar o arquivo e, se quiser, marcar onde a música começa e termina. Obrigado!`;
 }
 /* garante que as músicas adicionadas no painel estejam na nuvem, para o cliente ver e ouvir pelo link */
 async function prepararParaCliente(ev){
@@ -6146,7 +6151,7 @@ async function openLinks(){
       <button class="btn icon sm" data-l="copy" data-i="${i}" title="Copiar link" aria-label="Copiar">${icon('copy')}</button>
       <button class="btn icon sm wa" data-l="wa" data-i="${i}" title="Enviar no WhatsApp" aria-label="WhatsApp">${icon('wa')}</button>
       <button class="btn icon ghost sm" data-l="rm" data-i="${i}" title="Remover da lista" aria-label="Remover">${icon('x')}</button></li>`}).join(''):'<li style="justify-content:center;color:var(--muted)">Nenhum link personalizado ainda.</li>';
-  openModal(`${modalHead(cer?'Link para '+t.quem:'Links para professoras',cer?`Pelo link, ${t.quem} veem o cronograma, escolhem a música de cada momento e marcam onde ela começa e termina. Você recebe tudo aqui em tempo real.`:'Cada professora abre o link, preenche os dados da turma e anexa a música. Você recebe aqui em tempo real.')}
+  openModal(`${modalHead(cer?'Link para '+t.quem:'Links para professoras',cer?`Pelo link, ${t.quem} veem o cronograma, escolhem a música de cada momento e marcam onde ela começa e termina. Você recebe tudo aqui em tempo real.`:'Cada professora abre o link'+(ev.soDireto?' ':', preenche os dados da turma ')+'e anexa a música. Você recebe aqui em tempo real.')}
     ${local?`<div class="note warn" style="margin-bottom:14px">${icon('alert')}<div><b>Atenção:</b> este arquivo está aberto direto do computador (file://). Para os links funcionarem no celular de quem vai enviar, publique este HTML na internet (ex.: GitHub Pages ou Netlify) e abra o sistema por lá.</div></div>`:''}
     <div class="field"><span>${cer?'Link do cerimonial':'Link geral do evento (qualquer professora)'}</span>
       <div class="copyrow"><input readonly id="lgIn" value="${esc(cache('','')||(curtoOn?'Gerando link curto…':makeLink(ev)))}" aria-label="Link">${curtoOn?`<button class="btn icon" id="lgEd" title="Personalizar o link" aria-label="Personalizar">${icon('edit')}</button>`:''}<button class="btn icon" id="lgCopy" title="Copiar" aria-label="Copiar">${icon('copy')}</button><button class="btn icon wa" id="lgWa" title="Enviar no WhatsApp" aria-label="WhatsApp">${icon('wa')}</button></div>
@@ -6491,7 +6496,12 @@ async function initProf(P){
   applyBrand(null);
   const evP={nome:P.e,data:P.d,quem:P.p||saved.professora||''};
   renderPrazoBanner(evP,{prof:true});
-  gh(`/gists/${P.g}`,{token:P.t}).then(r=>readGistFile(r.data.files['evento.json'])).then(t=>{const m=JSON.parse(t);if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
+  /* formas de envio: até ler o evento (ou se o gestor desativou o completo), só a direta aparece */
+  let soDireto=true;
+  const ehDireto=()=>soDireto||f.elements.forma.value==='direto';
+  const doForma=()=>{const d=ehDireto();$('#pForma').hidden=soDireto;$$('[data-completo]',f).forEach(x=>x.hidden=d);$('#pTurmaL').textContent=d?'Turma (opcional)':'Turma *';err.hidden=true};
+  $$('[name=forma]',f).forEach(x=>x.addEventListener('change',doForma));doForma();
+  gh(`/gists/${P.g}`,{token:P.t}).then(r=>readGistFile(r.data.files['evento.json'])).then(t=>{const m=JSON.parse(t);soDireto=!!m.soDireto;doForma();if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
       if(m.data){evP.data=m.data;$('#pData').textContent=fmtDate(m.data);renderPrazoBanner(evP,{prof:true})}}).catch(()=>{})
     .finally(()=>boasVindas(evP,{prof:true}));
   let af=audioField($('#pAudio'));
@@ -6500,17 +6510,21 @@ async function initProf(P){
   f.onsubmit=async e=>{
     e.preventDefault();err.hidden=true;
     const v=k=>f.elements[k].value.trim();
-    if(!v('professora')||!v('turma')||!v('titulo'))return showErr('Preencha o nome da professora, a turma e o nome da música.');
+    const direto=ehDireto();
+    if(!direto&&(!v('professora')||!v('turma')||!v('titulo')))return showErr('Preencha o nome da professora, a turma e o nome da música.');
     if(!af.file&&!af.link)return showErr('Escolha o arquivo ou cole o link da música.');
     const ve=af.validate();if(ve)return showErr(esc(ve));
     if(!navigator.onLine)return showErr('Você está sem internet. Conecte-se e tente novamente.');
-    try{localStorage.setItem('palco_prof',JSON.stringify({professora:v('professora'),turma:v('turma')}))}catch{}
+    if(!direto)try{localStorage.setItem('palco_prof',JSON.stringify({professora:v('professora'),turma:v('turma')}))}catch{}
     $$('input,textarea,button',f).forEach(x=>x.disabled=true);
     try{
       const tv=af.values()||{};
-      const meta=await enviarSub({P,file:af.file,meta:{link:af.link||null,video:!!(af.link?.video||af.isVideo),professora:v('professora'),enviadoPor:v('professora'),turma:v('turma'),titulo:v('titulo'),artista:v('artista'),ordem:parseInt(v('ordem'))||0,obs:v('obs'),inicio:tv.inicio||0,fim:tv.fim||0,fadeIn:!!tv.fadeIn,fadeOut:tv.fadeOut!==false},onProg:(p,t)=>setProg(prog,p,t)});
+      const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?{titulo:tituloDoArquivo(af.file.name),artista:''}:await tituloDoLink(af.link);
+      /* no direto só vale o nome que já veio no link personalizado */
+      const prof=direto?(P.p||''):v('professora');
+      const meta=await enviarSub({P,file:af.file,meta:{link:af.link||null,video:!!(af.link?.video||af.isVideo),professora:prof,enviadoPor:prof,turma:v('turma'),titulo:nomes.titulo,artista:nomes.artista||'',ordem:direto?0:parseInt(v('ordem'))||0,obs:v('obs'),inicio:tv.inicio||0,fim:tv.fim||0,fadeIn:!!tv.fadeIn,fadeOut:tv.fadeOut!==false},onProg:(p,t)=>setProg(prog,p,t)});
       try{await DB.put('envios',{id:meta.id,evento:P.e,gistId:P.g,titulo:meta.titulo,turma:meta.turma,enviadoEm:meta.enviadoEm})}catch{}
-      $('#pOkTxt').innerHTML=`<b>${esc(meta.titulo)}</b> da turma <b>${esc(meta.turma)}</b> já está com o organizador de <b>${esc(P.e)}</b>.${meta.inicio||meta.fim?`<br>Trecho: ${fmtP(meta.inicio)} → ${meta.fim?fmtP(meta.fim):'fim'}`:''}`;
+      $('#pOkTxt').innerHTML=`<b>${esc(meta.titulo)}</b>${meta.turma?` da turma <b>${esc(meta.turma)}</b>`:''} já está com o organizador de <b>${esc(P.e)}</b>.${meta.inicio||meta.fim?`<br>Trecho: ${fmtP(meta.inicio)} → ${meta.fim?fmtP(meta.fim):'fim'}`:''}`;
       af.destroy();f.hidden=true;$('#pOk').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
       renderSent();
     }catch(x){
@@ -6523,8 +6537,8 @@ async function initProf(P){
     }
   };
   $('#pAgain').onclick=()=>{
-    const keep={professora:f.elements.professora.value,turma:f.elements.turma.value};
-    f.reset();f.elements.professora.value=keep.professora;f.elements.turma.value=keep.turma;
+    const keep={professora:f.elements.professora.value,turma:f.elements.turma.value,forma:f.elements.forma.value};
+    f.reset();f.elements.professora.value=keep.professora;f.elements.turma.value=keep.turma;f.elements.forma.value=keep.forma;doForma();
     af=audioField($('#pAudio'));
     $('#pOk').hidden=true;f.hidden=false;f.elements.titulo.focus();
   };
@@ -6532,7 +6546,7 @@ async function initProf(P){
     try{
       const l=(await DB.all('envios')).filter(x=>x.gistId===P.g).sort((a,b)=>b.enviadoEm.localeCompare(a.enviadoEm));
       const s=$('#pSent');if(!l.length){s.hidden=true;return}
-      $('ul',s).innerHTML=l.map(x=>`<li><b>${esc(x.titulo)}</b> — ${esc(x.turma)}<small>Enviada em ${fmtHora(x.enviadoEm)}</small></li>`).join('');s.hidden=false;
+      $('ul',s).innerHTML=l.map(x=>`<li><b>${esc(x.titulo)}</b>${x.turma?' — '+esc(x.turma):''}<small>Enviada em ${fmtHora(x.enviadoEm)}</small></li>`).join('');s.hidden=false;
     }catch{}
   }
   renderSent();
@@ -6844,11 +6858,13 @@ async function initCli(P){
 
   function openCliEditor(mo,sub){
     let af=null,mv=null;
+    const soDireto=!!C.meta?.soDireto;
     const posOpts=`<option value="">No início do cronograma</option>${C.momentos.map((m,i)=>`<option value="${m.id}" ${i===C.momentos.length-1?'selected':''}>Depois de: ${esc(m.nome)}</option>`).join('')}`;
     openModal(`${modalHead(mo.novo?'Novo momento':esc(mo.nome),sub?'Troque a música ou ajuste exatamente onde ela começa e termina.':'Escolha a música deste momento e, se quiser, marque o trecho que deve tocar.')}
       <form id="ce" class="stack">
         ${mo.novo?`<div class="grid2"><label class="field"><span>Nome do momento *</span><input name="momento" placeholder="Ex.: Homenagem à madrinha"></label><label class="field"><span>Posição</span><select name="apos">${posOpts}</select></label></div>`:''}
-        <div class="grid2">
+        ${!soDireto&&!sub?`<div class="field"><span>Forma de envio</span><div class="seg sf-seg"><label><input type="radio" name="forma" value="completo" checked><span>${icon('edit')}Completo</span></label><label><input type="radio" name="forma" value="direto"><span>${icon('upload')}Direto (só o arquivo)</span></label></div></div>`:''}
+        <div class="grid2" data-completo ${soDireto?'hidden':''}>
           <label class="field"><span>Nome da música *</span><input name="titulo" value="${esc(sub?.titulo)}"></label>
           <label class="field"><span>Artista / intérprete</span><input name="artista" value="${esc(sub?.artista)}"></label>
         </div>
@@ -6876,13 +6892,16 @@ async function initCli(P){
       });
       if(sub&&(sub.video||sub.montagem)&&!mv){$('#ceMont',md).hidden=false;mountMv(sub.montagem||null)}
       const f=$('#ce',md),err=$('.err',md),prog=$('.progress',md);
+      const ehDireto=()=>soDireto||f.elements.forma?.value==='direto';
+      $$('[name=forma]',f).forEach(x=>x.addEventListener('change',()=>{$('[data-completo]',f).hidden=ehDireto();err.hidden=true}));
       const fail=m=>{err.innerHTML=icon('alert')+`<span>${m}</span>`;err.hidden=false;err.scrollIntoView({behavior:'smooth',block:'nearest'})};
       f.onsubmit=async e=>{
         e.preventDefault();err.hidden=true;
         const v=k=>(f.elements[k]?.value||'').trim();
         const nomeMom=mo.novo?v('momento'):mo.nome;
         if(mo.novo&&!nomeMom)return fail('Dê um nome ao momento.');
-        if(!v('titulo'))return fail('Informe o nome da música.');
+        const direto=ehDireto();
+        if(!direto&&!v('titulo'))return fail('Informe o nome da música.');
         if(!af.has)return fail('Escolha o arquivo da música.');
         const ve=af.validate();if(ve)return fail(esc(ve));
         let mont=null,partes=null;
@@ -6902,6 +6921,12 @@ async function initCli(P){
         meta.montagem=mont;
         $$('input,textarea,button,select',f).forEach(x=>x.disabled=true);
         try{
+          /* direto: nome vem do arquivo/link novo; só ajustando o trecho, mantém o nome que já tinha */
+          if(direto){
+            const mesma=sub&&!af.file&&(!af.link||af.link.url===sub.link?.url);
+            const n=mesma&&sub.titulo?sub:af.file?{titulo:tituloDoArquivo(af.file.name)}:af.link?await tituloDoLink(af.link):{titulo:tituloDoArquivo(sub?.nomeArquivo)};
+            meta.titulo=n.titulo;meta.artista=n.artista||'';
+          }
           await enviarSub({P,file:af.file,keep:af.kept?sub:null,meta,substitui:sub,partes,onProg:(p,t)=>setProg(prog,p,t)});
           close();
           toast(`<b>${esc(nomeMom)}</b>: música ${sub?'atualizada':'enviada'} com sucesso!`,'ok',5000);
