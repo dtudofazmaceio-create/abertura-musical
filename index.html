@@ -462,6 +462,34 @@ details.adv summary{cursor:pointer;color:var(--muted);font-size:.9rem;padding:4p
 .filebox div{flex:1;min-width:0}
 .filebox strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .filebox small{color:var(--muted)}
+.af-dica{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;font-size:.86rem;color:var(--muted)}
+.af-dica .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--accent-text)}
+/* preenchido automaticamente */
+@keyframes autoOk{0%{box-shadow:0 0 0 3px rgba(47,209,139,.55)}100%{box-shadow:0 0 0 0 transparent}}
+input.auto-ok{animation:autoOk 1.6s ease-out}
+/* busca automática no YouTube */
+.yta{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.yta[data-st=ok]{border-color:rgba(47,209,139,.45)}
+.yta-row,.yta-top{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.yta-top .ic{width:18px;height:18px;flex:none;color:var(--ok)}
+.yta-top.warn .ic{color:var(--warn,#f5a524)}
+.yta-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent-text);animation:spin .8s linear infinite}
+.yta-v{display:flex;gap:12px;align-items:center;min-width:0}
+.yta-v img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.yta-i{min-width:0;flex:1}
+.yta-i b{display:block;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.yta-i small{color:var(--muted)}
+.yta-b{display:flex;flex-wrap:wrap;gap:8px}
+.yta-alt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.yta-alt button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;min-width:0}
+.yta-alt button:hover{border-color:var(--accent-text)}
+.yta-alt img{width:80px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
+.yta-alt span{min-width:0;flex:1}
+.yta-alt b{display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yta-alt small{color:var(--muted);font-size:.8rem}
+.yta .hint{margin:0}
+.yta-key .field{margin:0}
+@media (max-width:520px){.yta-v img{width:96px}}
 .progress{position:relative;height:44px;border-radius:12px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
 .progress .bar{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--violet),var(--accent));transition:width .2s}
 .progress span{position:relative;display:grid;place-items:center;height:100%;font-weight:600;font-size:.92rem}
@@ -2716,8 +2744,10 @@ function trimEditor(host,{inicio=0,fim=0,fadeIn=false,fadeOut=true,onMeta=null,e
 }
 
 /* Campo de mídia completo: anexar arquivo OU colar link; ver o atual e editar o trecho */
-function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMedia=null,manterTrecho=false}={}){
-  const st={file:null,url:null,trim:null,usandoAtual:false,isVideo:null,link:null};
+function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMedia=null,manterTrecho=false,onPick=null,dicaLink=''}={}){
+  const st={file:null,url:null,trim:null,usandoAtual:false,isVideo:null,link:null,auto:false,modo:'arq'};
+  /* avisa quem usa o campo (preenchimento automático do nome / busca no YouTube) */
+  const pick=(...a)=>{try{onPick&&onPick(...a)}catch(e){console.warn(e)}};
   const meta=(vid)=>{st.isVideo=vid;onMedia&&onMedia(vid)};
   const free=()=>{st.trim?.stop();st.trim=null;if(st.url){URL.revokeObjectURL(st.url);st.url=null}};
   const abas=m=>`<div class="seg af-mode"><button type="button" data-af="arq" class="${m==='arq'?'on':''}">${icon('upload')}Anexar arquivo</button><button type="button" data-af="link" class="${m==='link'?'on':''}">${icon('link')}Colar link</button></div>`;
@@ -2728,13 +2758,14 @@ function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMe
     else if(b.dataset.af==='link'&&!host.querySelector('.af-url'))showLink();
   });
   function showPicker(){
-    free();st.file=null;st.usandoAtual=false;st.link=null;st.isVideo=null;onMedia&&onMedia(null);
+    free();st.file=null;st.usandoAtual=false;st.link=null;st.auto=false;st.modo='arq';st.isVideo=null;onMedia&&onMedia(null);
     host.innerHTML=abas('arq')+'<div class="af-pick"></div>';
     filePicker($('.af-pick',host),f=>{const e=checkFile(f,maxMB);if(e){toast(esc(e),'err',6000);return}useFile(f)});
+    pick('arq');
   }
   function showLink(valor=''){
-    free();st.file=null;st.usandoAtual=false;st.link=null;st.isVideo=null;onMedia&&onMedia(null);
-    host.innerHTML=abas('link')+`<div class="copyrow"><input type="url" class="af-url" inputmode="url" autocomplete="off" placeholder="Cole aqui o link da música ou do vídeo" value="${esc(valor)}"><button type="button" class="btn primary" data-lk="ok">${icon('check')}Usar link</button></div>
+    free();st.file=null;st.usandoAtual=false;st.link=null;st.auto=false;st.modo='link';st.isVideo=null;onMedia&&onMedia(null);
+    host.innerHTML=abas('link')+`${dicaLink?`<p class="af-dica">${icon('search')}<span>${dicaLink}</span></p>`:''}<div class="copyrow"><input type="url" class="af-url" inputmode="url" autocomplete="off" placeholder="Cole aqui o link da música ou do vídeo" value="${esc(valor)}"><button type="button" class="btn primary" data-lk="ok">${icon('check')}Usar link</button></div>
       <p class="hint" style="margin-top:8px">${PLAT_HINT}</p><p class="err af-err" hidden></p>`;
     const inp=$('.af-url',host),err=$('.af-err',host);
     const usar=()=>{
@@ -2745,10 +2776,11 @@ function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMe
     $('[data-lk=ok]',host).onclick=usar;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();usar()}});
     inp.addEventListener('paste',()=>setTimeout(()=>{if(parseLink(inp.value))usar()},50));
-    if(window.matchMedia('(min-width:721px)').matches)setTimeout(()=>inp.focus(),50);
+    if(window.matchMedia('(min-width:721px)').matches&&!dicaLink)setTimeout(()=>inp.focus(),50);
+    pick('linkModo');
   }
-  function useLink(info,vals={}){
-    free();st.file=null;st.usandoAtual=false;st.link=info;
+  function useLink(info,vals={},auto=false){
+    free();st.file=null;st.usandoAtual=false;st.link=info;st.auto=auto;st.modo='link';
     const ok=linkTocavel(info);
     host.innerHTML=abas('link')+boxHTML(`Link do ${info.nome}`,0,`<br><a href="${esc(info.url)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(info.url.length>70?info.url.slice(0,70)+'…':info.url)}</a>`,'Trocar link','link');
     $('[data-fb=rm]',host).onclick=()=>showLink(info.url);
@@ -2756,17 +2788,19 @@ function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMe
     if(info.tipo==='spotify')$('.af-trim',host).insertAdjacentHTML('beforebegin',`<p class="hint" style="margin:-4px 0 8px">Spotify: a música toca inteira se o navegador da equipe estiver logado no Spotify; sem login, só uma prévia de 30 s. Não há controle de volume (sem fade).</p>`);
     st.trim=trimEditor($('.af-trim',host),{...vals,onMeta:meta,ext:info});
     if(info.video)meta(true);
+    pick('link',info,auto);
   }
   function useFile(f){
-    free();st.file=f;st.usandoAtual=false;st.link=null;st.url=URL.createObjectURL(f);
+    free();st.file=f;st.usandoAtual=false;st.link=null;st.auto=false;st.modo='arq';st.url=URL.createObjectURL(f);
     host.innerHTML=abas('arq')+boxHTML(f.name,f.size,f.size>15*1048576&&maxMB===MAX_MB?' · arquivo grande, o envio pode demorar':'');
     $('[data-fb=rm]',host).onclick=showPicker;
     /* música que veio por link: o arquivo anexado herda o início/fim/fades marcados pelo cliente */
     st.trim=trimEditor($('.af-trim',host),manterTrecho?{fadeOut:true,...valores,onMeta:meta}:{fadeOut:true,onMeta:meta});st.trim.setSrc(st.url);
+    pick('file',f);
   }
   function useAtual(){
     if(atual.link){useLink(atual.link,valores);st.usandoAtual=true;return}
-    free();st.usandoAtual=true;
+    free();st.usandoAtual=true;st.modo='arq';
     host.innerHTML=abas('arq')+boxHTML(atual.nome||'Música enviada',atual.tamanho,' · arquivo atual');
     $('[data-fb=rm]',host).onclick=showPicker;
     st.trim=trimEditor($('.af-trim',host),{...valores,onMeta:meta});
@@ -2780,6 +2814,9 @@ function audioField(host,{atual=null,loadAtual=null,valores={},maxMB=MAX_MB,onMe
   return{
     get file(){return st.file},get kept(){return st.usandoAtual&&!st.link},get has(){return!!st.file||!!st.link||st.usandoAtual},get isVideo(){return st.isVideo},
     get link(){return st.link},
+    /* 'arq' ou 'link' (aba escolhida) · autoLink: o link foi achado sozinho pela busca no YouTube */
+    get modo(){return st.modo},get autoLink(){return!!st.link&&st.auto},
+    usarLink(info){if(info)useLink(info,{fadeOut:true},true)},
     mainInfo(){if(st.link)return{link:st.link,...(st.trim?st.trim.values():{})};if(!st.url)return null;return{url:st.url,...(st.trim?st.trim.values():{})}},
     values(){return st.trim?st.trim.values():(st.link?(st.usandoAtual?{inicio:+valores.inicio||0,fim:+valores.fim||0,fadeIn:!!valores.fadeIn,fadeOut:valores.fadeOut!==false}:{inicio:0,fim:0,fadeIn:false,fadeOut:true}):null)},
     validate(){return st.trim?st.trim.validate():''},
@@ -5067,6 +5104,306 @@ async function tituloDoLink(l){
   return{titulo:`Música do ${l.nome}`,artista:''};
 }
 
+/* =========================================================
+   NOME DA MÚSICA E DO ARTISTA AUTOMÁTICOS
+   - arquivo: lê as etiquetas (ID3 do MP3, M4A/MP4, FLAC, OGG/Opus, WAV); sem etiqueta, usa o nome do arquivo ("Artista - Música.mp3")
+   - link: título do vídeo do YouTube (ou da faixa do Spotify / nome do arquivo do link)
+   - por link: com o nome e o artista digitados, procura a música no YouTube e preenche o link sozinho
+   ========================================================= */
+const TagsAudio={
+  be32:(b,o)=>((b[o]<<24)>>>0)+(b[o+1]<<16)+(b[o+2]<<8)+b[o+3],
+  le32:(b,o)=>(b[o]|(b[o+1]<<8)|(b[o+2]<<16))+b[o+3]*16777216,
+  ss:(b,o)=>((b[o]&127)<<21)|((b[o+1]&127)<<14)|((b[o+2]&127)<<7)|(b[o+3]&127),
+  str:(b,o,n)=>String.fromCharCode(...b.subarray(o,o+n)),
+  async rd(f,o,n){return new Uint8Array(await f.slice(o,o+n).arrayBuffer())},
+  dec(b,enc){
+    try{return new TextDecoder(enc).decode(b)}catch{return String.fromCharCode(...b)}
+  },
+  limpa(s){return String(s||'').split('\0').map(x=>x.trim()).find(Boolean)?.replace(/\s+/g,' ')||''},
+  async ler(file){
+    try{
+      if(!file||file.size<16)return null;
+      const h=await this.rd(file,0,12);let r=null;
+      if(this.str(h,0,3)==='ID3')r=await this.id3v2(file);
+      else if(this.str(h,0,4)==='fLaC')r=await this.flac(file);
+      else if(this.str(h,0,4)==='OggS')r=await this.ogg(file);
+      else if(this.str(h,4,4)==='ftyp')r=await this.mp4(file);
+      else if(this.str(h,0,4)==='RIFF'&&this.str(h,8,4)==='WAVE')r=await this.wav(file);
+      if((!r?.titulo||!r?.artista)&&file.size>128){const v1=await this.id3v1(file);if(v1)r={titulo:r?.titulo||v1.titulo,artista:r?.artista||v1.artista}}
+      if(!r)return null;
+      const ruim=/^(faixa|track|pista|audio|áudio|unknown|desconhecid|sem t[ií]tulo|untitled|artista desconhecido|various artists?|v[aá]rios artistas)\b/i;
+      const t=this.limpa(r.titulo),a=this.limpa(r.artista);
+      const out={titulo:t&&!ruim.test(t)?t:'',artista:a&&!ruim.test(a)?a:''};
+      return out.titulo||out.artista?out:null;
+    }catch(e){console.warn('etiquetas:',e);return null}
+  },
+  /* MP3: ID3v2.2 / 2.3 / 2.4 */
+  async id3v2(file){
+    const h=await this.rd(file,0,10),ver=h[3],flags=h[5],size=this.ss(h,6);
+    let b=await this.rd(file,10,Math.min(size,8<<20));
+    const unsync=x=>{const o=[];for(let i=0;i<x.length;i++){o.push(x[i]);if(x[i]===255&&x[i+1]===0)i++}return new Uint8Array(o)};
+    if(flags&128&&ver<4)b=unsync(b);
+    let o=0;if(flags&64&&ver>=3)o=ver===4?this.ss(b,0):this.be32(b,0)+4;
+    const idN=ver===2?3:4,hd=ver===2?6:10,out={};
+    const chaves={TIT2:'titulo',TT2:'titulo',TPE1:'artista',TP1:'artista',TPE2:'banda',TP2:'banda'};
+    while(o+hd<=b.length){
+      const id=this.str(b,o,idN);if(!/^[A-Z0-9]+$/.test(id))break;
+      const sz=ver===2?(b[o+3]<<16|b[o+4]<<8|b[o+5]):ver===4?this.ss(b,o+4):this.be32(b,o+4);
+      const ff=ver>=3?(b[o+8]<<8|b[o+9]):0;let d=b.subarray(o+hd,o+hd+sz);o+=hd+sz;if(sz<=0)break;
+      const k=chaves[id];if(!k||out[k])continue;
+      if(ver===4){if(ff&12)continue;if(ff&64)d=d.subarray(1);if(ff&1)d=d.subarray(4);if(ff&2)d=unsync(d)}
+      else if(ver===3){if(ff&192)continue;if(ff&32)d=d.subarray(1)}
+      const e=d[0],t=d.subarray(1);
+      out[k]=this.limpa(e===0?this.dec(t,'latin1'):e===1?this.dec(t,t[0]===254?'utf-16be':'utf-16le'):e===2?this.dec(t,'utf-16be'):this.dec(t,'utf-8'));
+      if(out.titulo&&out.artista)break;
+    }
+    return{titulo:out.titulo,artista:out.artista||out.banda};
+  },
+  async id3v1(file){
+    const b=await this.rd(file,file.size-128,128);if(this.str(b,0,3)!=='TAG')return null;
+    const t=this.limpa(this.dec(b.subarray(3,33),'latin1')),a=this.limpa(this.dec(b.subarray(33,63),'latin1'));
+    return t||a?{titulo:t,artista:a}:null;
+  },
+  /* comentários Vorbis (FLAC, OGG, Opus) */
+  vorbis(b,o=0){
+    const out={};const vl=this.le32(b,o);o+=4+vl;const n=this.le32(b,o);o+=4;
+    for(let i=0;i<n&&i<500&&o+4<=b.length;i++){
+      const l=this.le32(b,o);const s=this.dec(b.subarray(o+4,o+4+l),'utf-8');o+=4+l;
+      const p=s.indexOf('=');if(p<1)continue;const k=s.slice(0,p).toUpperCase(),v=s.slice(p+1);
+      if(k==='TITLE'&&!out.titulo)out.titulo=v;else if(k==='ARTIST'&&!out.artista)out.artista=v;else if(k==='ALBUMARTIST'&&!out.banda)out.banda=v;
+    }
+    return{titulo:out.titulo,artista:out.artista||out.banda};
+  },
+  async flac(file){
+    let o=4;
+    for(let i=0;i<64&&o+4<=file.size;i++){
+      const h=await this.rd(file,o,4),tipo=h[0]&127,len=(h[1]<<16)|(h[2]<<8)|h[3];
+      if(tipo===4)return this.vorbis(await this.rd(file,o+4,len));
+      if(h[0]&128)break;o+=4+len;
+    }
+    return null;
+  },
+  async ogg(file){
+    const b=await this.rd(file,0,Math.min(file.size,256*1024)),partes=[];let o=0;
+    while(o+27<=b.length&&this.str(b,o,4)==='OggS'){const ns=b[o+26];let len=0;for(let i=0;i<ns;i++)len+=b[o+27+i];partes.push(b.subarray(o+27+ns,o+27+ns+len));o+=27+ns+len}
+    const tot=partes.reduce((a,p)=>a+p.length,0),d=new Uint8Array(tot);let p=0;for(const x of partes){d.set(x,p);p+=x.length}
+    for(const[m,n]of[['\x03vorbis',7],['OpusTags',8]]){
+      for(let i=0;i+n<d.length;i++){if(d[i]===m.charCodeAt(0)&&this.str(d,i,n)===m)return this.vorbis(d,i+n)}
+    }
+    return null;
+  },
+  /* M4A / MP4 / MOV: moov › udta › meta › ilst */
+  async mp4(file){
+    let o=0,moov=null;
+    for(let i=0;i<200&&o+8<=file.size;i++){
+      const h=await this.rd(file,o,16);let sz=this.be32(h,0);const t=this.str(h,4,4);
+      if(sz===1)sz=this.be32(h,8)*4294967296+this.be32(h,12);else if(sz===0)sz=file.size-o;
+      if(sz<8)break;
+      if(t==='moov'){if(sz>48<<20)return null;moov=await this.rd(file,o,sz);break}
+      o+=sz;
+    }
+    if(!moov)return null;
+    const filhos=(s,e)=>{const L=[];let p=s;while(p+8<=e){let z=this.be32(moov,p),hs=8;const t=this.str(moov,p+4,4);if(z===1){z=this.be32(moov,p+12)+this.be32(moov,p+8)*4294967296;hs=16}else if(z===0)z=e-p;if(z<8)break;L.push({t,s:p+hs,e:Math.min(e,p+z)});p+=z}return L};
+    const achar=(s,e,cam)=>{for(const k of filhos(s,e)){if(k.t!==cam[0])continue;let cs=k.s;if(k.t==='meta'&&this.str(moov,cs+4,4)!=='hdlr')cs+=4;if(cam.length===1)return{s:cs,e:k.e};const r=achar(cs,k.e,cam.slice(1));if(r)return r}return null};
+    const il=achar(8,moov.length,['udta','meta','ilst'])||achar(8,moov.length,['meta','ilst']);if(!il)return null;
+    const out={};
+    for(const it of filhos(il.s,il.e)){
+      const k={'\xa9nam':'titulo','\xa9ART':'artista','aART':'banda'}[it.t];if(!k)continue;
+      const dt=filhos(it.s,it.e).find(x=>x.t==='data');if(dt)out[k]=this.dec(moov.subarray(dt.s+8,dt.e),'utf-8');
+    }
+    return{titulo:out.titulo,artista:out.artista||out.banda};
+  },
+  /* WAV: LIST/INFO (INAM, IART) ou um bloco "id3 " */
+  async wav(file){
+    let o=12;const out={};
+    for(let i=0;i<64&&o+8<=file.size;i++){
+      const h=await this.rd(file,o,12),id=this.str(h,0,4),sz=this.le32(h,4);
+      if(id==='LIST'&&this.str(h,8,4)==='INFO'&&sz<1<<20){
+        const b=await this.rd(file,o+12,sz-4);let p=0;
+        while(p+8<=b.length){const cid=this.str(b,p,4),cs=this.le32(b,p+4);const v=this.limpa(this.dec(b.subarray(p+8,p+8+cs),'utf-8'));
+          if(cid==='INAM')out.titulo=v;else if(cid==='IART')out.artista=v;p+=8+cs+(cs&1)}
+      }else if(/^id3 $/i.test(id)){const r=await this.id3v2(file.slice(o+8,o+8+sz));if(r){out.titulo=out.titulo||r.titulo;out.artista=out.artista||r.artista}}
+      o+=8+sz+(sz&1);
+    }
+    return out;
+  }
+};
+/* "01 - Artista - Música (Official Video).mp3" → {artista, titulo} */
+function nomesDoNomeArquivo(n){
+  const base=tituloDoArquivo(n).replace(/^\s*\d{1,3}\s*[-._)]\s*/,'').trim();
+  if(/\s[-–—]\s/.test(base))return separarTituloYT(base,'');
+  return{titulo:separarTituloYT(base,'').titulo||base,artista:''};
+}
+/* etiquetas do arquivo primeiro; o que faltar vem do nome do arquivo */
+async function nomesDoArquivo(file){
+  const tg=await TagsAudio.ler(file),nm=nomesDoNomeArquivo(file?.name);
+  return{titulo:tg?.titulo||nm.titulo,artista:tg?.artista||nm.artista};
+}
+/* nome a partir de um link colado; null quando só daria um nome genérico */
+async function nomesDoLink(l){
+  if(!l)return null;
+  if(l.tipo==='spotify'&&l.kind==='track'){
+    try{const r=await Promise.race([fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+l.id)),new Promise((_,j)=>setTimeout(j,5000))]);
+      if(r.ok){const j=await r.json();if(j?.title)return{titulo:j.title,artista:''}}}catch{}
+    return null;
+  }
+  if(l.tipo==='outro')return null;
+  const n=await tituloDoLink(l);
+  return n&&n.titulo!==`Música do ${l.nome}`?n:null;
+}
+
+/* Busca da música no YouTube: com a chave da API (mais precisa) ou, sem chave, por espelhos públicos do YouTube */
+const YTAuto={
+  piped:['https://pipedapi.kavin.rocks','https://api.piped.private.coffee','https://pipedapi.adminforge.de'],
+  inv:['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be'],
+  async semChave(q){
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+    const pega=async u=>{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return r.json()};
+    const ok=L=>{L=L.filter(i=>i.id&&/^[\w-]{11}$/.test(i.id));if(!L.length)throw new Error('vazio');return L};
+    try{
+      return await Promise.any([
+        ...this.piped.map(b=>pega(`${b}/search?${new URLSearchParams({q,filter:'videos'})}`).then(j=>ok((j.items||[]).filter(i=>i.type==='stream'&&!i.isShort)
+          .map(i=>({id:(String(i.url||'').match(/[?&]v=([\w-]{11})/)||[])[1],titulo:i.title||'',canal:i.uploaderName||'',dur:+i.duration||0}))))),
+        ...this.inv.map(b=>pega(`${b}/api/v1/search?${new URLSearchParams({q,type:'video'})}`).then(j=>ok((Array.isArray(j)?j:[]).filter(i=>i.type==='video')
+          .map(i=>({id:i.videoId,titulo:i.title||'',canal:i.author||'',dur:+i.lengthSeconds||0})))))
+      ]);
+    }catch{return null}finally{clearTimeout(to);ctl.abort()}
+  },
+  /* mesma pontuação do YTBusca: título e artista batendo, vídeo oficial, sem "ao vivo/cover/karaokê…" */
+  escolher(m,cands){
+    const orig=normTxt(m.titulo+' '+m.artista);
+    const L=cands.slice(0,15).map(c=>{
+      let sc=YTBusca.pontos(m,c.titulo+' '+c.canal);const tt=normTxt(c.titulo),ch=normTxt(c.canal);
+      if(/ - topic$|- tema$/.test(ch))sc-=.1;
+      if(/(clipe|video|vídeo|audio|áudio|lyric|visualizer)\s*(oficial|official)|(official|oficial)\s*(video|vídeo|audio|áudio|music video)/.test(tt))sc+=.15;
+      if(tokens(m.artista).some(w=>ch.includes(w)))sc+=.1;
+      for(const w of['ao vivo','live','cover','karaoke','remix','instrumental','playback','8d','slowed','sped up','acustico'])if(tt.includes(w)&&!orig.includes(w))sc-=.35;
+      if(c.dur&&(c.dur<45||c.dur>1200))sc-=.3;
+      return{...c,sc}}).sort((a,b)=>b.sc-a.sc);
+    if(!L.length||L[0].sc<.45)return null;
+    const best=L[0];best.alt=L.slice(1).filter(c=>c.sc>=.3).slice(0,4).map(({id,titulo,canal,dur})=>({id,titulo,canal,dur}));
+    return best;
+  },
+  cache:new Map(),
+  async buscar(titulo,artista){
+    const m={titulo,artista},q=[artista,tituloBase(titulo)||titulo].filter(Boolean).join(' '),ck=normTxt(q);
+    if(this.cache.has(ck))return this.cache.get(ck);
+    let r=null,erro='';
+    if(YTBusca.key){try{r=await YTBusca.achar(m);if(r)r.fonte='api'}catch(e){erro=e.message}}
+    if(!r&&(!YTBusca.key||erro)){const L=await this.semChave(q);if(L){r=this.escolher(m,L);if(r)r.fonte='espelho'}else if(!erro&&!YTBusca.key)erro='espelhos'}
+    if(!r&&erro){const e=new Error(erro);e.codigo=erro;throw e}
+    if(r)this.cache.set(ck,r);
+    return r;
+  }
+};
+
+/* Liga o preenchimento automático a um formulário com os campos "titulo" e "artista" e um audioField.
+   Devolve {onPick, dica, reset}: passe onPick e dica ao audioField. */
+function autoNomes(f,getAf,{chave=false}={}){
+  const ti=f.elements.titulo,ar=f.elements.artista;
+  const nada={onPick(){},dica:'',reset(){}};if(!ti)return nada;
+  const box=document.createElement('div');box.className='yta';box.hidden=true;box.setAttribute('aria-live','polite');
+  (ti.closest('.grid2')||ti.closest('.field')||ti).after(box);
+  const visivel=()=>!ti.closest('[hidden]');
+  let seq=0,nseq=0,ultimaQ='',achado=null,tm=null,verAlt=false;
+  const doUsuario=el=>!!el.value.trim()&&el.value!==el.dataset.auto;
+  function preencher(n){
+    if(!n)return;
+    for(const[el,v]of[[ti,n.titulo],[ar,n.artista]]){
+      if(!el||!v||doUsuario(el)||el.value===v)continue;
+      el.value=v;el.dataset.auto=v;el.classList.remove('auto-ok');void el.offsetWidth;el.classList.add('auto-ok');
+    }
+  }
+  const q=()=>[ar?.value.trim(),ti.value.trim()].filter(Boolean).join(' — ');
+  const podeBuscar=()=>{const af=getAf();return!!af&&af.modo==='link'&&(!af.link||af.autoLink)&&visivel()&&ti.value.trim().length>=2};
+  const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  const ytUrl=id=>'https://www.youtube.com/watch?v='+id;
+  const buscaUrl=()=>'https://www.youtube.com/results?search_query='+encodeURIComponent([ar?.value.trim(),ti.value.trim()].filter(Boolean).join(' '));
+  function mostra(estado,extra=''){
+    box.hidden=false;box.dataset.st=estado;
+    if(estado==='busca'){box.innerHTML=`<div class="yta-row"><span class="yta-spin"></span><span>Procurando <b>${esc(q())}</b> no YouTube…</span></div>`;return}
+    if(estado==='ok'&&achado){
+      const af=getAf(),usando=af?.autoLink&&af.link?.id===achado.id,alt=achado.alt||[];
+      box.innerHTML=`<div class="yta-top">${icon('check')}<span>${usando?'Link do YouTube preenchido automaticamente':'Vídeo encontrado no YouTube'}</span></div>
+        <div class="yta-v"><img src="${thumb(achado.id)}" alt="" loading="lazy"><div class="yta-i"><b>${esc(achado.titulo||'Vídeo do YouTube')}</b><small>${esc([achado.canal,achado.dur?fmt(achado.dur):''].filter(Boolean).join(' · '))}</small></div></div>
+        <div class="yta-b">${usando?'':`<button type="button" class="btn sm primary" data-y="usar">${icon('check')}Usar este vídeo</button>`}
+          ${alt.length?`<button type="button" class="btn sm" data-y="alt">${icon('list')}Outras versões (${alt.length})</button>`:''}
+          <a class="btn sm ghost" href="${ytUrl(achado.id)}" target="_blank" rel="noopener">${icon('eye')}Ver no YouTube</a></div>
+        ${alt.length&&verAlt?`<ul class="yta-alt">${alt.map((a,i)=>`<li><button type="button" data-alt="${i}"><img src="${thumb(a.id)}" alt="" loading="lazy"><span><b>${esc(a.titulo)}</b><small>${esc([a.canal,a.dur?fmt(a.dur):''].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ul>`:''}
+        <p class="hint">Não é essa? Escolha outra versão, ajuste o nome/artista acima ou cole o link certo.</p>`;
+      return;
+    }
+    /* nada encontrado / erro */
+    const msg=extra==='espelhos'?'Não consegui procurar agora (a busca sem chave usa servidores públicos, que às vezes ficam fora do ar).'
+      :extra==='offline'?'Sem internet para procurar no YouTube.'
+      :extra?esc(extra):`Não encontrei <b>${esc(q())}</b> no YouTube com segurança.`;
+    box.innerHTML=`<div class="yta-top warn">${icon('alert')}<span>${msg}</span></div>
+      <div class="yta-b"><a class="btn sm" href="${buscaUrl()}" target="_blank" rel="noopener">${icon('search')}Abrir a busca no YouTube</a><button type="button" class="btn sm ghost" data-y="denovo">${icon('refresh')}Tentar de novo</button></div>
+      ${chave?`<div class="yta-key"><label class="field"><span>Chave da YouTube Data API ${YTBusca.key?'(salva)':'(opcional — deixa a busca mais precisa)'}</span><input data-y="key" type="password" autocomplete="off" placeholder="AIza…" value="${esc(YTBusca.key)}" enterkeyhint="done"></label></div>`:''}
+      <p class="hint">Achou o vídeo? Copie o link dele e cole no campo de link abaixo.</p>`;
+  }
+  async function buscar(forcar=false){
+    clearTimeout(tm);
+    if(!podeBuscar()){const af=getAf();if(!af||af.modo!=='link'||(af.link&&!af.autoLink)||!visivel())box.hidden=true;return}
+    const query=q();
+    if(!forcar&&query===ultimaQ){if(achado)mostra('ok');return}
+    ultimaQ=query;const my=++seq;verAlt=false;
+    if(!navigator.onLine){achado=null;return mostra('nada','offline')}
+    mostra('busca');
+    let r=null,erro='';
+    try{r=await YTAuto.buscar(ti.value.trim(),ar?.value.trim()||'')}catch(e){erro=e.codigo||e.message}
+    if(my!==seq||!podeBuscar())return;
+    achado=r;
+    if(!r)return mostra('nada',erro);
+    aplicar(r);
+  }
+  function aplicar(v){
+    const af=getAf();if(!af)return;achado=v;seq++;
+    af.usarLink(parseLink(ytUrl(v.id)));mostra('ok');
+  }
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||!box.contains(b))return;
+    if(b.dataset.y==='usar'&&achado)aplicar(achado);
+    else if(b.dataset.y==='alt'){verAlt=!verAlt;mostra('ok')}
+    else if(b.dataset.y==='denovo'){YTAuto.cache.clear();buscar(true)}
+    else if(b.dataset.alt!=null&&achado){
+      const i=+b.dataset.alt,novo=achado.alt[i],resto=achado.alt.filter((_,k)=>k!==i);
+      const{alt,sc,fonte,...antes}=achado;verAlt=false;aplicar({...novo,alt:[antes,...resto]});
+    }
+  });
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.y==='key'){e.preventDefault();e.target.blur()}});
+  box.addEventListener('change',e=>{
+    if(e.target.dataset.y!=='key')return;
+    YTBusca.key=e.target.value.trim();lsSet('palco_yt_key',YTBusca.key);YTAuto.cache.clear();
+    toast(YTBusca.key?'Chave do YouTube salva neste aparelho.':'Chave removida.','ok');buscar(true);
+  });
+  for(const el of[ti,ar].filter(Boolean)){
+    el.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{tm=null;buscar()},900)});
+    /* saiu do campo: procura na hora, menos quando foi só de "Música" para "Artista" (ou o contrário) */
+    el.addEventListener('blur',e=>{if(!tm||e.relatedTarget===ti||e.relatedTarget===ar)return;clearTimeout(tm);tm=null;buscar()});
+  }
+  /* trocou entre Completo / Direto: esconde ou reavalia */
+  f.addEventListener('change',e=>{if(e.target.name==='forma')setTimeout(()=>{const d=getAf()&&$('.af-dica',f);if(d)d.hidden=!visivel();if(!visivel())box.hidden=true;else buscar()},0)});
+  return{
+    dica:'Digite o <b>nome da música</b> e o <b>artista</b> acima: o link do YouTube é procurado e preenchido sozinho. Ou cole o link aqui.',
+    reset(){seq++;nseq++;ultimaQ='';achado=null;box.hidden=true;box.innerHTML='';delete ti.dataset.auto;if(ar)delete ar.dataset.auto},
+    async onPick(tipo,x,auto){
+      const af=getAf();if(!af)return; /* ainda montando o campo (música que já existia) */
+      if(tipo==='arq'){seq++;box.hidden=true;return}
+      if(tipo==='linkModo'){const d=$('.af-dica',f);if(d)d.hidden=!visivel();if(achado&&q()===ultimaQ&&visivel())mostra('ok');else buscar();return}
+      if(tipo==='file'){
+        seq++;box.hidden=true;const my=++nseq;
+        const n=await nomesDoArquivo(x);if(my!==nseq||getAf()?.file!==x)return;preencher(n);return;
+      }
+      if(tipo==='link'){
+        if(auto){if(achado)mostra('ok');return}
+        seq++;box.hidden=true;const my=++nseq;
+        const n=await nomesDoLink(x);if(my!==nseq||getAf()?.link!==x)return;preencher(n);
+      }
+    }
+  };
+}
+
 function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
   const isNew=!m,cer=isCer(),ev=state.evento;
   const selMom=(m?.momentoId)||momentoId||'';
@@ -5106,7 +5443,9 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
     const doMom=()=>{if(!modoBox)return;const ms=state.musicas.filter(x=>x.momentoId===selM.value);modoBox.hidden=!ms.length;
       $('#sfModoTxt',md).textContent=ms.length?`Agora: ${ms.map(x=>x.titulo).join(', ')}. “Trocar” remove ${ms.length>1?'essas músicas':'essa música'} do momento.`:''};
     if(selM){selM.addEventListener('change',doMom);doMom()}
+    const an=autoNomes($('#sf',md),()=>af,{chave:true});
     af=audioField($('#sfAudio',md),{
+      onPick:an.onPick,dicaLink:an.dica,
       atual:!isNew&&ehLink(m)?{link:m.link}:!isNew&&hasAudio(m)?{nome:m.nomeArquivo||'Arquivo atual',tamanho:m.tamanho}:null,
       manterTrecho:!isNew&&!!m.link,
       loadAtual:m?()=>DB.get('audios',m.id):null,
@@ -5136,7 +5475,7 @@ function openSongForm(m=null,momentoId=null,{modo='substituir',depois=null}={}){
       const btn=$('[type=submit]',f);btn.disabled=true;
       try{
         const x=m||{id:uid(),eventoId:ev.id,origem:'manual',recebidoEm:new Date().toISOString(),ordem:state.musicas.reduce((a,y)=>Math.max(a,y.ordem||0),0)+1,status:'pronta',duracao:0};
-        const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?{titulo:tituloDoArquivo(af.file.name),artista:''}:await tituloDoLink(af.link);
+        const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?await nomesDoArquivo(af.file):await tituloDoLink(af.link);
         Object.assign(x,{titulo:nomes.titulo,artista:nomes.artista||'',obs:v('obs')});
         let trocar=[];
         if(cer){
@@ -6521,7 +6860,8 @@ async function initProf(P){
       if(m.data){evP.data=m.data;$('#pData').textContent=fmtDate(m.data);renderPrazoBanner(evP,{prof:true})}}).catch(()=>{})
     .finally(()=>boasVindas(evP,{prof:true}));
   vigiarRegra(P,v=>{if(v!==soDireto){soDireto=v;doForma()}});
-  let af=audioField($('#pAudio'));
+  let af=null;const an=autoNomes(f,()=>af);
+  af=audioField($('#pAudio'),{onPick:an.onPick,dicaLink:an.dica});
   const showErr=m=>{err.innerHTML=icon('alert')+`<span>${m}</span>`;err.hidden=false;err.scrollIntoView({behavior:'smooth',block:'center'})};
 
   f.onsubmit=async e=>{
@@ -6536,7 +6876,7 @@ async function initProf(P){
     $$('input,textarea,button',f).forEach(x=>x.disabled=true);
     try{
       const tv=af.values()||{};
-      const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?{titulo:tituloDoArquivo(af.file.name),artista:''}:await tituloDoLink(af.link);
+      const nomes=!direto?{titulo:v('titulo'),artista:v('artista')}:af.file?await nomesDoArquivo(af.file):await tituloDoLink(af.link);
       /* no direto só vale o nome que já veio no link personalizado */
       const prof=direto?(P.p||''):v('professora');
       const meta=await enviarSub({P,file:af.file,meta:{link:af.link||null,video:!!(af.link?.video||af.isVideo),professora:prof,enviadoPor:prof,turma:v('turma'),titulo:nomes.titulo,artista:nomes.artista||'',ordem:direto?0:parseInt(v('ordem'))||0,obs:v('obs'),inicio:tv.inicio||0,fim:tv.fim||0,fadeIn:!!tv.fadeIn,fadeOut:tv.fadeOut!==false},onProg:(p,t)=>setProg(prog,p,t)});
@@ -6556,7 +6896,7 @@ async function initProf(P){
   $('#pAgain').onclick=()=>{
     const keep={professora:f.elements.professora.value,turma:f.elements.turma.value,forma:f.elements.forma.value};
     f.reset();f.elements.professora.value=keep.professora;f.elements.turma.value=keep.turma;f.elements.forma.value=keep.forma;doForma();
-    af=audioField($('#pAudio'));
+    an.reset();af=null;af=audioField($('#pAudio'),{onPick:an.onPick,dicaLink:an.dica});
     $('#pOk').hidden=true;f.hidden=false;f.elements.titulo.focus();
   };
   async function renderSent(){
@@ -6897,7 +7237,9 @@ async function initCli(P){
       /* declarado antes do campo de mídia: um link de vídeo já carregado chama a montagem na hora */
       function mountMv(val){mv=montageEditor($('#ceMontBody',md),{valores:val,maxMB:MAX_MB,getMain:()=>af?.mainInfo(),
         loadPart:p=>{const md_=sub?.montagem?.[p]?.midia;return md_?fetchAudioBlob(md_.audioGistId,md_.audioArquivo,md_.mime,P.t):null}})}
+      const an=autoNomes($('#ce',md),()=>af);
       af=audioField($('#ceAudio',md),{
+        onPick:an.onPick,dicaLink:an.dica,
         atual:sub?{nome:sub.nomeArquivo||'Música enviada',tamanho:sub.tamanho,link:!sub.audioGistId&&sub.link&&linkTocavel(sub.link)?sub.link:null}:null,
         loadAtual:sub?.audioGistId?()=>fetchAudioBlob(sub.audioGistId,sub.audioArquivo,sub.mime,P.t):null,
         valores:sub?{inicio:+sub.inicio||0,fim:+sub.fim||0,fadeIn:!!sub.fadeIn,fadeOut:sub.fadeOut!==false}:{},
@@ -6943,7 +7285,7 @@ async function initCli(P){
           /* direto: nome vem do arquivo/link novo; só ajustando o trecho, mantém o nome que já tinha */
           if(direto){
             const mesma=sub&&!af.file&&(!af.link||af.link.url===sub.link?.url);
-            const n=mesma&&sub.titulo?sub:af.file?{titulo:tituloDoArquivo(af.file.name)}:af.link?await tituloDoLink(af.link):{titulo:tituloDoArquivo(sub?.nomeArquivo)};
+            const n=mesma&&sub.titulo?sub:af.file?await nomesDoArquivo(af.file):af.link?await tituloDoLink(af.link):{titulo:tituloDoArquivo(sub?.nomeArquivo)};
             meta.titulo=n.titulo;meta.artista=n.artista||'';
           }
           await enviarSub({P,file:af.file,keep:af.kept?sub:null,meta,substitui:sub,partes,onProg:(p,t)=>setProg(prog,p,t)});

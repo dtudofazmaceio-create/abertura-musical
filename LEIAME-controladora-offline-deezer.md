@@ -11,6 +11,30 @@
 
 ---
 
+## Novidades: nome e artista automáticos e link do YouTube encontrado sozinho
+
+Vale para **Adicionar música** no painel, para a página de envio da professora e para o link dos noivos / debutante / formatura.
+
+### Nome da música e artista preenchidos sozinhos
+- **Ao anexar um arquivo**, o app lê as etiquetas da música (as mesmas que o celular e o Spotify mostram): MP3, M4A, MP4, FLAC, OGG, Opus e WAV.
+- Se o arquivo não tiver etiquetas, o nome vem do nome do arquivo: `Artista - Música.mp3` (números de faixa e "(Official Video)" são tirados).
+- **Ao colar um link**, o nome vem do título do vídeo do YouTube (ou da faixa do Spotify).
+- O que você digitou **nunca é apagado**: o app só preenche campos vazios ou que ele mesmo preencheu. Os campos preenchidos piscam em verde.
+- No cadastro **Direto (só o arquivo)**, o nome salvo também passa a vir das etiquetas.
+
+### Link do YouTube encontrado sozinho
+1. Em **Arquivo**, toque em **Colar link**.
+2. Digite o **nome da música** e o **artista** (ou anexe o arquivo antes: os nomes já vêm preenchidos).
+3. Em cerca de 1 segundo o app procura no YouTube e **preenche o link sozinho**. Aparece um quadro com a miniatura, o canal e a duração do vídeo escolhido.
+- A escolha prefere o vídeo oficial e evita versões ao vivo, cover, karaokê, remix e playback (a não ser que você tenha escrito isso no nome).
+- **Outras versões** mostra até 4 alternativas. Toque numa delas para trocar.
+- Mudou o nome ou o artista? A busca é feita de novo.
+- Se você **colar um link à mão**, ele é mantido e a busca automática para.
+- **Com a chave da YouTube Data API** (a mesma da janela do Deezer; também dá para colar no próprio quadro quando a busca falha), a busca é mais precisa e só traz vídeos que podem tocar fora do YouTube.
+- **Sem a chave** (como na página da professora e no link do cliente), a busca usa servidores públicos que espelham o YouTube (Piped / Invidious). Eles às vezes ficam fora do ar: nesse caso aparece o botão **Abrir a busca no YouTube** para copiar o link à mão.
+
+---
+
 ## Novidades: formaturas, cronograma com horários e iPad
 
 ### Formaturas (escolares e acadêmicas)
