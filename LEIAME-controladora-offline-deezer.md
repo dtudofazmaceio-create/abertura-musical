@@ -11,6 +11,16 @@
 
 ---
 
+## Novidade: duplicar uma música
+
+Quando a mesma música toca em mais de uma apresentação: no **⋯** da música, toque em **Duplicar**.
+- **Eventos escolares:** informe a **turma** da próxima apresentação (vazio = a mesma turma) e a professora, e escolha se a cópia entra **logo abaixo da original** ou **no fim da lista**.
+- **Casamento, 15 anos e formaturas:** escolha o **momento** da cópia. O app já sugere o próximo momento ainda sem música. Se o momento escolhido já tiver música, escolha **Tocar junto** ou **Trocar pela cópia**.
+- A cópia leva o arquivo (ou o link), o trecho marcado (início e fim), os fades, a montagem e as observações. Ela entra como **a tocar**, mesmo que a original já tenha tocado.
+- Dá para editar ou excluir a cópia sem mexer na original. Na nuvem, o arquivo já enviado é reaproveitado.
+
+---
+
 ## Novidade: inverter a ordem de todas as músicas
 
 Na lista de músicas, ao lado de **Todas / A tocar / Tocadas** (ou **Cronograma**), fica o botão **Inverter ordem**.

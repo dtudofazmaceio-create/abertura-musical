@@ -4938,6 +4938,7 @@ function openSongMenu(m){
       ${hasAudio(m)?`<button data-m="play">${icon('play')}Tocar agora</button><button data-m="prep">${icon('next')}Preparar (carregar sem tocar)</button>`:''}
       ${m.link?`<button data-m="anexar">${icon('download')}Baixar e anexar o arquivo (mantém início, fim e observações)</button>`:''}
       <button data-m="edit">${icon('cut')}Editar / ajustar início e fim / trocar arquivo</button>
+      <button data-m="dup">${icon('copy')}<span>Duplicar<small>${isCer()?'A mesma música em outro momento':'A mesma música na próxima apresentação'}</small></span></button>
       ${m.status==='tocada'?`<button data-m="pend">${icon('refresh')}Marcar como “a tocar”</button>`:m.status==='pronta'?`<button data-m="done">${icon('check')}Marcar como tocada</button>`:''}
       ${!ehLink(m)&&(m.status==='erro'||(m.status==='baixando'&&!baixando.has(m.id)))?`<button data-m="retry">${icon('refresh')}Tentar baixar novamente</button>`:''}
       ${linkDe(m)?`<button data-m="link">${icon('link')}Abrir o link original (${esc(linkDe(m).nome)})</button>`:''}
@@ -4952,6 +4953,7 @@ function openSongMenu(m){
     if(k==='play')Player.load(m,true);
     else if(k==='prep')Player.load(m,false);
     else if(k==='edit')openSongForm(m);
+    else if(k==='dup')openDuplicar(m);
     else if(k==='pend'||k==='done'){m.status=k==='done'?'tocada':'pronta';await saveMusica(m);renderList()}
     else if(k==='retry')baixarAudio(m);
     else if(k==='dl')downloadAudio(m);
@@ -4960,6 +4962,87 @@ function openSongMenu(m){
     else if(k==='link')window.open(linkDe(m).url,'_blank','noopener');
     else if(k==='del')deleteSong(m);
   }}});
+}
+
+/* =========================================================
+   DUPLICAR MÚSICA (a mesma música na próxima apresentação / em outro momento)
+   A cópia leva o arquivo ou o link, o trecho (início/fim), os fades, a montagem e as observações.
+   ========================================================= */
+function openDuplicar(m){
+  const ev=state.evento;if(!ev)return;
+  const cer=isCer(ev),moms=ev.momentos||[];
+  const temMus=id=>state.musicas.some(x=>x.momentoId===id);
+  const iMo=moms.findIndex(x=>x.id===m.momentoId);
+  /* sugestão: o próximo momento que ainda está sem música (senão, o seguinte; senão, o mesmo) */
+  const sug=cer?(moms.slice(iMo+1).find(mo=>!mo.semMusica&&!mo.continua&&!temMus(mo.id))||moms[iMo+1]||moms[iMo]||moms[0]):null;
+  openModal(`${modalHead('Duplicar música',esc([m.titulo,m.artista].filter(Boolean).join(' — ')))}
+    <form id="dupF" class="stack">
+      ${cer?(moms.length?`<label class="field"><span>Colocar a cópia no momento</span><select name="mom">${moms.map(mo=>`<option value="${mo.id}" ${mo.id===sug?.id?'selected':''}>${esc(mo.nome)}${mo.id===m.momentoId?' (o mesmo desta música)':temMus(mo.id)?' · já tem música':''}</option>`).join('')}</select></label>
+        <div class="field" id="dupModo" hidden><span>Este momento já tem música</span><div class="seg sf-seg"><label><input type="radio" name="modo" value="junto" checked><span>${icon('plus')}Tocar junto</span></label><label><input type="radio" name="modo" value="substituir"><span>${icon('refresh')}Trocar pela cópia</span></label></div><small class="hint" id="dupModoTxt"></small></div>`
+        :`<p class="hint">Este evento ainda não tem momentos. A cópia entra logo abaixo da original.</p>`)
+      :`<div class="grid2"><label class="field"><span>Turma da próxima apresentação</span><input name="turma" placeholder="${esc(m.turma?`Vazio = ${m.turma}`:'Ex.: 3º ano B')}"></label>
+          <label class="field"><span>Professora</span><input name="professora" value="${esc(m.professora||'')}"></label></div>
+        <div class="field"><span>Onde colocar a cópia</span><div class="seg sf-seg"><label><input type="radio" name="pos" value="abaixo" checked><span>${icon('down')}Logo abaixo da original</span></label><label><input type="radio" name="pos" value="fim"><span>${icon('list')}No fim da lista</span></label></div></div>`}
+      <p class="hint">A cópia leva o arquivo (ou o link), o trecho marcado (início e fim), os fades, a montagem e as observações, e fica como “a tocar”. Depois dá para editar a cópia sem mexer na original.</p>
+      <p class="err" id="dupErr" hidden></p>
+      <div class="modal-f"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" type="submit">${icon('copy')}Duplicar</button></div>
+    </form>`,
+  {onMount:(md,close)=>{
+    const f=$('#dupF',md),sel=f.elements.mom,box=$('#dupModo',md);
+    const doMom=()=>{if(!sel||!box)return;const outras=state.musicas.filter(x=>x.momentoId===sel.value&&x.id!==m.id);
+      box.hidden=sel.value===m.momentoId||!outras.length;
+      $('#dupModoTxt',md).textContent=outras.length?`Agora: ${outras.map(x=>x.titulo).join(', ')}. “Trocar” tira ${outras.length>1?'essas músicas':'essa música'} do momento.`:''};
+    if(sel){sel.addEventListener('change',doMom);doMom()}
+    f.onsubmit=async e=>{
+      e.preventDefault();const btn=$('[type=submit]',f);btn.disabled=true;
+      try{
+        const v=k=>(f.elements[k]?.value||'').trim();
+        const x=await duplicarMusica(m,cer?{momentoId:sel?sel.value:m.momentoId,modo:box&&!box.hidden?f.elements.modo.value:'junto'}
+          :{turma:v('turma')||m.turma||'',professora:v('professora'),pos:f.elements.pos.value});
+        close();
+        const onde=cer?(moms.find(mo=>mo.id===x.momentoId)?.nome||''):(x.turma||'');
+        toast(`${icon('copy')} Música duplicada${onde?` em <b>${esc(onde)}</b>`:''}.`,'ok',5000);
+      }catch(err){const p=$('#dupErr',md);p.innerHTML=icon('alert')+esc(err.message);p.hidden=false;btn.disabled=false}
+    };
+  }});
+}
+async function duplicarMusica(m,{momentoId=null,modo='junto',turma=null,professora=null,pos='abaixo'}={}){
+  const ev=state.evento,cer=isCer(ev);
+  let x;try{x=structuredClone(m)}catch{x=JSON.parse(JSON.stringify(m))}
+  for(const k of['_h','atualizadoEm','_tocada','erro'])delete x[k];
+  Object.assign(x,{id:uid(),origem:'manual',recebidoEm:new Date().toISOString(),duplicadaDe:m.id,status:m.status==='tocada'?'pronta':m.status});
+  /* arquivos guardados neste aparelho: música e partes da montagem */
+  const blob=await DB.get('audios',m.id);if(blob)await DB.put('audios',blob,x.id);
+  for(const p of PARTS){const b=await DB.get('audios',partKey(m.id,p));if(b)await DB.put('audios',b,partKey(x.id,p))}
+  let trocar=[];
+  if(cer){
+    const moX=(ev.momentos||[]).find(mo=>mo.id===momentoId);
+    x.momentoId=moX?moX.id:(m.momentoId||'');x.momentoNome=moX?.nome||m.momentoNome||'';
+    if(modo==='substituir'&&x.momentoId!==m.momentoId)trocar=state.musicas.filter(y=>y.momentoId===x.momentoId);
+    /* música própria: o momento deixa de continuar a música do anterior */
+    if(moX?.continua&&x.momentoId!==m.momentoId){delete moX.continua;delete moX.aPartir;delete moX.aPartirId;await saveEvento(ev);pushMeta(ev)}
+    if(moX?.semMusica){delete moX.semMusica;await saveEvento(ev);pushMeta(ev)}
+  }else{
+    if(turma!=null)x.turma=turma;if(professora!=null)x.professora=professora;
+  }
+  /* posição: logo depois da original (ou das músicas do momento escolhido) */
+  const l=sorted().filter(y=>!trocar.includes(y));let i;
+  if(cer){
+    const idx=new Map((ev.momentos||[]).map((mo,k)=>[mo.id,k])),alvo=idx.has(x.momentoId)?idx.get(x.momentoId):9999;
+    if(x.momentoId===m.momentoId)i=l.findIndex(y=>y.id===m.id)+1;
+    else{i=l.findIndex(y=>(idx.has(y.momentoId)?idx.get(y.momentoId):9999)>alvo);if(i<0)i=l.length}
+  }else i=pos==='fim'?l.length:l.findIndex(y=>y.id===m.id)+1;
+  l.splice(i,0,x);l.forEach((y,k)=>{if(y===x)x.ordem=k+1});
+  await saveMusica(x);
+  for(const y of trocar){if(Player.cur?.id===y.id){if(Player.playing)continue;Player.pauseAll();Player.freeParts();Player.cur=null;Player.mt=null}await removeLocal(y)}
+  await renumber(l);
+  if(Player.cur&&!Remix.ativo)Remix.aoCarregar?.(Player.cur);
+  renderList();Player.ui();
+  /* a cópia ainda precisava ser baixada: baixa também */
+  if(x.status==='baixando'&&x.audioGistId)baixarAudio(x);
+  /* na nuvem: o arquivo já enviado é reaproveitado; se só existia aqui, envia a cópia */
+  else if(ev.gistId&&state.token&&!x.audioGistId&&!x.link&&blob)subirManual(x);
+  return x;
 }
 
 async function downloadAudio(m){
@@ -5115,7 +5198,7 @@ async function deleteSong(m){
     try{
       await ghRetry(`/gists/${ev.gistId}`,{method:'PATCH',body:{files:{[`sub_${m.id}.json`]:null}}});
       if(m.audioGistId&&!state.musicas.some(x=>x.audioGistId===m.audioGistId))await gh(`/gists/${m.audioGistId}`,{method:'DELETE'}).catch(()=>{});
-      for(const p of PARTS){const g=m.montagem?.[p]?.midia?.audioGistId;if(g)await gh(`/gists/${g}`,{method:'DELETE'}).catch(()=>{})}
+      for(const p of PARTS){const g=m.montagem?.[p]?.midia?.audioGistId;if(g&&!state.musicas.some(x=>PARTS.some(q=>x.montagem?.[q]?.midia?.audioGistId===g)))await gh(`/gists/${g}`,{method:'DELETE'}).catch(()=>{})}
     }catch(e){toast('Removida daqui, mas não foi possível apagar no GitHub: '+esc(e.message),'warn',6000)}
   }
 }
