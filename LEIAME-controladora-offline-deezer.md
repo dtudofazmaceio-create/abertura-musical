@@ -11,6 +11,17 @@
 
 ---
 
+## Novidade: inverter a ordem de todas as músicas
+
+Na lista de músicas, ao lado de **Todas / A tocar / Tocadas** (ou **Cronograma**), fica o botão **Inverter ordem**.
+- Um toque inverte a lista inteira: a última música vira a primeira e a primeira vira a última. Tocar de novo volta à ordem anterior.
+- **Eventos escolares:** inverte a ordem das músicas (e a numeração 01, 02, 03…).
+- **Casamento, 15 anos e formaturas:** inverte os momentos do cronograma e as músicas dentro de cada momento.
+- Momentos marcados como **Mesma música do anterior** andam junto com o momento de onde vem a música, para o encadeamento não se perder.
+- A nova ordem vai para a nuvem e para o link dos clientes como qualquer outra mudança de ordem.
+
+---
+
 ## Novidades: nome e artista automáticos e link do YouTube encontrado sozinho
 
 Vale para **Adicionar música** no painel, para a página de envio da professora e para o link dos noivos / debutante / formatura.

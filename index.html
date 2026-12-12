@@ -206,6 +206,8 @@ main{padding:22px max(16px,env(safe-area-inset-left)) calc(var(--player-h) + 40p
 
 .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .search{flex:1;min-width:220px;position:relative}
+.toolbar .inv-btn{white-space:nowrap}
+@media (max-width:720px){.toolbar .inv-btn{width:100%;justify-content:center}}
 .search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--faint)}
 .search input{padding-left:44px}
 .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -1659,6 +1661,7 @@ html.touch .modal>.modal-f:last-child,html.touch .modal>form>.modal-f:last-child
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2" fill="currentColor"/><circle cx="15" cy="6" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="15" cy="18" r="1.2" fill="currentColor"/></symbol>
@@ -4541,6 +4544,7 @@ function renderMain(){
       <div class="toolbar">
         <div class="search">${icon('search')}<input type="search" id="q" placeholder="${cer?'Buscar momento ou música':'Buscar música, turma ou professora'}" value="${esc(state.busca)}" aria-label="Buscar"></div>
         <div class="seg" id="filters" role="tablist"></div>
+        <button type="button" class="btn inv-btn" data-a="inverter" title="Inverte a ordem de todas as músicas: a última passa a ser a primeira" aria-label="Inverter a ordem de todas as músicas">${icon('swap')}<span>Inverter ordem</span></button>
       </div>
       <ol class="songs" id="songs"></ol>
     </section>
@@ -4549,7 +4553,7 @@ function renderMain(){
     const b=e.target.closest('[data-a]');if(!b||!main.contains(b))return;
     if(b.tagName==='A')e.preventDefault();
     ({links:openLinks,ativar:ativarEnvios,cfg:openSettings,cron:openCronograma,add:()=>openSongForm(),editEv:()=>openEventForm(state.evento),delEv:deleteEvent,
-      bkEv:()=>openBackupEvento(),trocar:openEventos,ficha:()=>fichaDoEvento(),pasta:()=>baixarPastaMusicas(),
+      bkEv:()=>openBackupEvento(),trocar:openEventos,inverter:inverterOrdem,ficha:()=>fichaDoEvento(),pasta:()=>baixarPastaMusicas(),
       manter:async()=>{const ev=state.evento;ev.manterSempre=!ev.manterSempre;await saveEvento(ev);renderMain();Player.ui();toast(ev.manterSempre?'Este evento não será apagado automaticamente.':'Exclusão automática reativada para este evento.','ok')}
     })[b.dataset.a]?.();
   };
@@ -4746,6 +4750,25 @@ async function move(id,dir){
   const l=sorted();const i=l.findIndex(x=>x.id===id);const j=i+dir;
   if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];
   await renumber(l);renderList();Player.ui();
+}
+/* Inverte a ordem de todas as músicas de uma vez (de cima para baixo ↔ de baixo para cima).
+   Cerimonial: inverte os momentos do cronograma e as músicas dentro de cada momento.
+   Momentos que continuam a música do anterior andam junto com ele, para não perder o encadeamento. */
+async function inverterOrdem(){
+  const ev=state.evento;if(!ev)return;
+  const cer=isCer(ev),antes=sorted();
+  const nMom=cer?(ev.momentos||[]).length:0;
+  if(antes.length<2&&nMom<2)return toast('Precisa de pelo menos duas músicas para inverter a ordem.','info');
+  await renumber([...antes].reverse());
+  if(cer&&nMom>1){
+    const grupos=[];
+    ev.momentos.forEach((mo,i)=>{if(mo.continua&&i&&grupos.length)grupos[grupos.length-1].push(mo);else grupos.push([mo])});
+    ev.momentos=grupos.reverse().flat();
+    await saveEvento(ev);pushMeta(ev);
+  }
+  if(Player.cur&&!Remix.ativo)Remix.aoCarregar?.(Player.cur);
+  renderList();Player.ui();
+  toast(`${icon('swap')} Ordem invertida${cer?' (momentos e músicas)':''}. Toque em <b>Inverter ordem</b> de novo para voltar.`,'ok',5000);
 }
 async function moveMoment(id,dir){
   const ev=state.evento,l=ev.momentos;const i=l.findIndex(x=>x.id===id);const j=i+dir;
