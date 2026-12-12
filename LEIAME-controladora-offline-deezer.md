@@ -31,7 +31,9 @@ Vale para **Adicionar música** no painel, para a página de envio da professora
 - Mudou o nome ou o artista? A busca é feita de novo.
 - Se você **colar um link à mão**, ele é mantido e a busca automática para.
 - **Com a chave da YouTube Data API** (a mesma da janela do Deezer; também dá para colar no próprio quadro quando a busca falha), a busca é mais precisa e só traz vídeos que podem tocar fora do YouTube.
-- **Sem a chave** (como na página da professora e no link do cliente), a busca usa servidores públicos que espelham o YouTube (Piped / Invidious). Eles às vezes ficam fora do ar: nesse caso aparece o botão **Abrir a busca no YouTube** para copiar o link à mão.
+- **Links das professoras e dos clientes usam a sua chave:** quando você salva a chave, ela vai junto com os dados de cada evento publicado, e a página do cliente a usa durante a visita (não fica salva no aparelho dele). Ao trocar a chave, os eventos são atualizados sozinhos.
+  - **Proteja a chave:** em console.cloud.google.com → Credenciais → sua chave, restrinja a **API** para só a *YouTube Data API v3* e os **sites** para só o endereço do seu app (ex.: `https://seu-usuario.github.io/*`). Assim, quem copiar a chave não consegue usá-la em outro lugar.
+- **Sem nenhuma chave**, a busca usa servidores públicos que espelham o YouTube (Piped / Invidious). Eles às vezes ficam fora do ar: nesse caso aparece o botão **Abrir a busca no YouTube** para copiar o link à mão.
 
 ---
 

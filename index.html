@@ -3188,8 +3188,14 @@ async function removeLocal(m){
 }
 
 /* Metadados do evento publicados no Gist (cronograma lido pelo link do cliente) */
-const metaJSON=ev=>JSON.stringify({app:'palco-musical',v:2,nome:ev.nome,data:ev.data||'',hora:ev.hora||'',local:ev.local||'',endereco:ev.endereco||'',obsEvento:ev.obsEvento||'',
+const metaJSON=ev=>JSON.stringify({app:'palco-musical',v:2,...(ytChaveClientes()?{ytKey:ytChaveClientes()}:{}),nome:ev.nome,data:ev.data||'',hora:ev.hora||'',local:ev.local||'',endereco:ev.endereco||'',obsEvento:ev.obsEvento||'',
   foto:ev.foto?.gistId?ev.foto:null,atualizadoEm:ev.atualizadoEm||'',dadosClienteAt:ev.dadosClienteAt||'',tipo:ev.tipo||'escolar',homenageados:ev.homenageados||'',momentos:(ev.momentos||[]).map(({id,nome,continua,dur,resp,hora,semMusica,roteiro},i)=>{const o={id,nome};if(continua&&i)o.continua=true;if(+dur>0)o.dur=+dur;if(resp)o.resp=resp;if(hora)o.hora=hora;if(semMusica)o.semMusica=true;if(roteiro)o.roteiro=roteiro;return o}),formatura:ev.formatura||null,marca:publicBrand(),cliente:ev.cliente||null,soDireto:!!ev.soDireto},null,1);
+/* chave da YouTube Data API do gestor, emprestada aos links dos clientes para a busca automática do link */
+function ytChaveClientes(){try{return typeof YTBusca!=='undefined'&&YTBusca.key&&lsGet('palco_yt_key_share',true)!==false?YTBusca.key:''}catch{return''}}
+/* trocou a chave: atualiza os eventos já publicados, para os links dos clientes usarem a nova */
+function ytChaveMudou(){try{if(!state.token)return;for(const ev of state.eventos||[])if(ev.gistId)pushMeta(ev)}catch{}}
+/* página de cliente/professora: usa a chave do gestor só nesta visita (não fica salva no aparelho do cliente) */
+function ytChaveDoEvento(meta){if(meta?.ytKey&&typeof meta.ytKey==='string'&&!YTBusca.key){YTBusca.key=meta.ytKey;YTAuto.cache.clear()}}
 /* formas de envio liberadas aos clientes: em arquivo próprio, para um aparelho com versão antiga do app não apagar a escolha */
 const REGRA_FILE='envio.json';
 const regraJSON=ev=>JSON.stringify({app:'palco-musical',tipo:'envio',soDireto:!!ev.soDireto});
@@ -5374,7 +5380,7 @@ function autoNomes(f,getAf,{chave=false}={}){
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.y==='key'){e.preventDefault();e.target.blur()}});
   box.addEventListener('change',e=>{
     if(e.target.dataset.y!=='key')return;
-    YTBusca.key=e.target.value.trim();lsSet('palco_yt_key',YTBusca.key);YTAuto.cache.clear();
+    YTBusca.key=e.target.value.trim();lsSet('palco_yt_key',YTBusca.key);YTAuto.cache.clear();ytChaveMudou();
     toast(YTBusca.key?'Chave do YouTube salva neste aparelho.':'Chave removida.','ok');buscar(true);
   });
   for(const el of[ti,ar].filter(Boolean)){
@@ -6856,7 +6862,7 @@ async function initProf(P){
   const ehDireto=()=>soDireto||f.elements.forma.value==='direto';
   const doForma=()=>{const d=ehDireto();$('#pForma').hidden=soDireto;$$('[data-completo]',f).forEach(x=>x.hidden=d);$('#pTurmaL').textContent=d?'Turma (opcional)':'Turma *';err.hidden=true};
   $$('[name=forma]',f).forEach(x=>x.addEventListener('change',doForma));doForma();
-  gh(`/gists/${P.g}`,{token:P.t}).then(async r=>{soDireto=await lerSoDireto(r.data.files);doForma();return readGistFile(r.data.files['evento.json'])}).then(t=>{const m=JSON.parse(t);if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
+  gh(`/gists/${P.g}`,{token:P.t}).then(async r=>{soDireto=await lerSoDireto(r.data.files);doForma();return readGistFile(r.data.files['evento.json'])}).then(t=>{const m=JSON.parse(t);ytChaveDoEvento(m);if(m.marca)applyBrand(m.marca);if(m.nome){$('#pEvento').textContent=m.nome;evP.nome=m.nome}
       if(m.data){evP.data=m.data;$('#pData').textContent=fmtDate(m.data);renderPrazoBanner(evP,{prof:true})}}).catch(()=>{})
     .finally(()=>boasVindas(evP,{prof:true}));
   vigiarRegra(P,v=>{if(v!==soDireto){soDireto=v;doForma()}});
@@ -7111,6 +7117,7 @@ async function initCli(P){
       const r=await gh(`/gists/${P.g}`,{token:P.t});
       const files=r.data.files||{};
       let meta={};try{meta=JSON.parse(await readGistFile(files['evento.json']))}catch{}
+      ytChaveDoEvento(meta);
       C.soDireto=await lerSoDireto(files);
       if(meta.marca)applyBrand(meta.marca);
       /* dados editados pelo cliente que a equipe ainda não aplicou valem por cima */
@@ -8285,7 +8292,7 @@ const YTBusca={
       <div class="lv-op"><div><b>${icon('video')} Achar no YouTube</b><small>Liga cada faixa ao vídeo oficial no YouTube (toca inteira, com internet). Precisa de uma chave grátis da <b>YouTube Data API v3</b> — cerca de 100 buscas por dia.</small></div>
         <div class="row" style="flex-wrap:nowrap"><input type="password" id="dzYtKey" placeholder="Chave da API do YouTube" value="${esc(YTBusca.key)}" autocomplete="off"><button type="button" class="btn sm" id="dzYtAll">${icon('search')}Achar todas</button></div></div>`);
     $('#dzLive',box)?.addEventListener('click',()=>Live.abrir());
-    $('#dzYtKey',box)?.addEventListener('change',e=>{YTBusca.key=e.target.value.trim();lsSet('palco_yt_key',YTBusca.key);toast(YTBusca.key?'Chave do YouTube salva neste aparelho.':'Chave removida.','ok')});
+    $('#dzYtKey',box)?.addEventListener('change',e=>{YTBusca.key=e.target.value.trim();lsSet('palco_yt_key',YTBusca.key);ytChaveMudou();toast(YTBusca.key?'Chave do YouTube salva neste aparelho.':'Chave removida.','ok')});
     $('#dzYtAll',box)?.addEventListener('click',()=>{const k=$('#dzYtKey',box).value.trim();if(k!==YTBusca.key){YTBusca.key=k;lsSet('palco_yt_key',k)}YTBusca.acharTodos()});
     if(!box._lv){box._lv=1;box.addEventListener('click',async e=>{
       const lv=e.target.closest('[data-dzlive]');if(lv){const m=Avulsas.get(lv.dataset.dzlive);if(!DJ.decks.some(d=>d.live))toast('Dica: ligue antes um <b>deck ao vivo</b> capturando esta aba do Deezer.','info',6000);Live.abrirNoDeezer(m);return}
